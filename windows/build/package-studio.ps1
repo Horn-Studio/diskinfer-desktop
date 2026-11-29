@@ -75,6 +75,10 @@ if (Test-Path -LiteralPath (Join-Path $Root 'docs')) {
 New-Item -ItemType Directory -Force -Path (Join-Path $stage 'bin') | Out-Null
 Copy-Item -LiteralPath (Join-Path $studio 'engine\disktui.exe') -Destination (Join-Path $stage 'bin\disktui.exe') -Force
 Copy-Item -LiteralPath (Join-Path $Root 'README.md') -Destination (Join-Path $stage 'README.md') -Force
+$updateDoc = Join-Path $Root ("UPDATE-$Version.md")
+if (Test-Path -LiteralPath $updateDoc) {
+    Copy-Item -LiteralPath $updateDoc -Destination (Join-Path $stage ("UPDATE-$Version.md")) -Force
+}
 $license = Join-Path $srcTree 'LICENSE'
 if (-not (Test-Path -LiteralPath $license)) { $license = Join-Path $Root 'LICENSE' }
 if (-not (Test-Path -LiteralPath $license)) { Fail 'LICENSE not found' }
