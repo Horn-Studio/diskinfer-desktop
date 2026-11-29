@@ -17,4 +17,6 @@ linux/gui/runs/
 
 # logs / temp
 *.log
-*.tmpbuild/pkg-stage-studio/
+*.tmp
+build/pkg-stage-studio/
+
