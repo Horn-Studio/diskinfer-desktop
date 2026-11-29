@@ -69,6 +69,9 @@ Expand-Archive -LiteralPath (Join-Path $studio 'gateway\new-api.zip') -Destinati
 Copy-Item -LiteralPath (Join-Path $gatewayExtract 'new-api.exe') -Destination (Join-Path $stage 'studio\gateway\new-api.exe') -Force
 Remove-Item -LiteralPath $gatewayExtract -Recurse -Force
 Copy-Tree $srcTree (Join-Path $stage 'src\llama.cpp-fork') @('.git', '__pycache__') @('*.pyc', '*.pyo')
+if (Test-Path -LiteralPath (Join-Path $Root 'docs')) {
+    Copy-Tree (Join-Path $Root 'docs') (Join-Path $stage 'docs') @() @()
+}
 New-Item -ItemType Directory -Force -Path (Join-Path $stage 'bin') | Out-Null
 Copy-Item -LiteralPath (Join-Path $studio 'engine\disktui.exe') -Destination (Join-Path $stage 'bin\disktui.exe') -Force
 Copy-Item -LiteralPath (Join-Path $Root 'README.md') -Destination (Join-Path $stage 'README.md') -Force
