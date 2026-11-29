@@ -1,0 +1,842 @@
+{
+  "0": {
+    "zh": "模型",
+    "en": "Models",
+    "zhTW": "模型"
+  },
+  "1": {
+    "zh": "对话",
+    "en": "Chat",
+    "zhTW": "對話"
+  },
+  "2": {
+    "zh": "集群",
+    "en": "Cluster",
+    "zhTW": "叢集"
+  },
+  "3": {
+    "zh": "模型市场",
+    "en": "Model Marketplace",
+    "zhTW": "模型市集"
+  },
+  "4": {
+    "zh": "终端",
+    "en": "Terminal",
+    "zhTW": "終端"
+  },
+  "5": {
+    "zh": "设置",
+    "en": "Settings",
+    "zhTW": "設定"
+  },
+  "6": {
+    "zh": "引擎未加载",
+    "en": "Engine not loaded",
+    "zhTW": "引擎未載入"
+  },
+  "7": {
+    "zh": "Horn AI.Studio / 模型",
+    "en": "Horn AI.Studio / Models",
+    "zhTW": "Horn AI.Studio / 模型"
+  },
+  "8": {
+    "zh": "未组网",
+    "en": "Not networked",
+    "zhTW": "未組網"
+  },
+  "9": {
+    "zh": "浏览器打开",
+    "en": "Open in browser",
+    "zhTW": "在瀏覽器開啟"
+  },
+  "10": {
+    "zh": "重新扫描",
+    "en": "Rescan",
+    "zhTW": "重新掃描"
+  },
+  "11": {
+    "zh": "导入模型",
+    "en": "Import model",
+    "zhTW": "匯入模型"
+  },
+  "12": {
+    "zh": "模型目录",
+    "en": "Model directory",
+    "zhTW": "模型目錄"
+  },
+  "13": {
+    "zh": "修改",
+    "en": "Edit",
+    "zhTW": "修改"
+  },
+  "14": {
+    "zh": "模型库为空",
+    "en": "Model library is empty",
+    "zhTW": "模型庫為空"
+  },
+  "15": {
+    "zh": "把 GGUF 放进模型目录，或点击“导入模型”填写绝对路径。",
+    "en": "Put GGUF files in the model directory, or click \"Import model\" to enter an absolute path.",
+    "zhTW": "將 GGUF 放進模型目錄，或點擊「匯入模型」填寫絕對路徑。"
+  },
+  "16": {
+    "zh": "新对话",
+    "en": "New chat",
+    "zhTW": "新對話"
+  },
+  "17": {
+    "zh": "对话历史保存在本机配置旁",
+    "en": "Chat history is saved alongside the local configuration",
+    "zhTW": "對話歷史儲存在本機設定檔旁"
+  },
+  "18": {
+    "zh": "未选择模型",
+    "en": "No model selected",
+    "zhTW": "未選擇模型"
+  },
+  "19": {
+    "zh": "本地推理 · 支持 OpenAI 流式输出 · 集群模式下自动走主设备",
+    "en": "Local inference · Supports OpenAI streaming output · Automatically routed to the host device in cluster mode",
+    "zhTW": "本地推論 · 支援 OpenAI 串流輸出 · 叢集模式下自動走主裝置"
+  },
+  "20": {
+    "zh": "引擎状态",
+    "en": "Engine Status",
+    "zhTW": "引擎狀態"
+  },
+  "21": {
+    "zh": "未加载",
+    "en": "Not Loaded",
+    "zhTW": "未載入"
+  },
+  "22": {
+    "zh": "上下文",
+    "en": "Context",
+    "zhTW": "上下文"
+  },
+  "23": {
+    "zh": "生成 token",
+    "en": "Generated Tokens",
+    "zhTW": "產生 token"
+  },
+  "24": {
+    "zh": "速度",
+    "en": "Speed",
+    "zhTW": "速度"
+  },
+  "25": {
+    "zh": "层进度",
+    "en": "Layer Progress",
+    "zhTW": "層進度"
+  },
+  "26": {
+    "zh": "等待推理",
+    "en": "Waiting for Inference",
+    "zhTW": "等待推論"
+  },
+  "27": {
+    "zh": "组网",
+    "en": "Networking",
+    "zhTW": "組網"
+  },
+  "28": {
+    "zh": "UDP 3249 自动发现 · TCP 3249 控制 · 免配对码可直连",
+    "en": "UDP 3249 auto-discovery · TCP 3249 control · Direct connection without pairing code",
+    "zhTW": "UDP 3249 自動探索 · TCP 3249 控制 · 免配對碼可直連"
+  },
+  "29": {
+    "zh": "主设备",
+    "en": "Primary Device",
+    "zhTW": "主裝置"
+  },
+  "30": {
+    "zh": "副设备",
+    "en": "Secondary Device",
+    "zhTW": "副裝置"
+  },
+  "31": {
+    "zh": "组名",
+    "en": "Group Name",
+    "zhTW": "組名"
+  },
+  "32": {
+    "zh": "控制端口",
+    "en": "Control Port",
+    "zhTW": "控制埠"
+  },
+  "33": {
+    "zh": "主设备 IP",
+    "en": "Primary Device IP",
+    "zhTW": "主裝置 IP"
+  },
+  "34": {
+    "zh": "配对码（可空）",
+    "en": "Pairing Code (optional)",
+    "zhTW": "配對碼（可留空）"
+  },
+  "35": {
+    "zh": "创建/连接",
+    "en": "Create/Connect",
+    "zhTW": "建立／連線"
+  },
+  "36": {
+    "zh": "发现设备",
+    "en": "Discover Devices",
+    "zhTW": "探索裝置"
+  },
+  "37": {
+    "zh": "停止组网",
+    "en": "Stop Networking",
+    "zhTW": "停止組網"
+  },
+  "38": {
+    "zh": "在线设备",
+    "en": "Online Devices",
+    "zhTW": "線上裝置"
+  },
+  "39": {
+    "zh": "自动按内存/核心/负载分配层",
+    "en": "Automatically assign layers based on memory/cores/load",
+    "zhTW": "依記憶體／核心／負載自動分配層"
+  },
+  "40": {
+    "zh": "协同推理",
+    "en": "Collaborative Inference",
+    "zhTW": "協同推理"
+  },
+  "41": {
+    "zh": "主设备保留最后 3 层与采样，其余按设备加权拆分",
+    "en": "The primary device keeps the last 3 layers and sampling; the rest is split by device weighting",
+    "zhTW": "主裝置保留最後 3 層與取樣，其餘按裝置加權拆分"
+  },
+  "42": {
+    "zh": "总层数",
+    "en": "Total layers",
+    "zhTW": "總層數"
+  },
+  "43": {
+    "zh": "主设备分界",
+    "en": "Primary device cutoff",
+    "zhTW": "主裝置分界"
+  },
+  "44": {
+    "zh": "开始协同推理",
+    "en": "Start collaborative inference",
+    "zhTW": "開始協同推理"
+  },
+  "45": {
+    "zh": "停止推理",
+    "en": "Stop inference",
+    "zhTW": "停止推理"
+  },
+  "46": {
+    "zh": "分发完整模型",
+    "en": "Distribute full model",
+    "zhTW": "分發完整模型"
+  },
+  "47": {
+    "zh": "分发按层分片",
+    "en": "Distribute layer-wise shards",
+    "zhTW": "分發按層分片"
+  },
+  "48": {
+    "zh": "等待组网",
+    "en": "Waiting for network formation",
+    "zhTW": "等待組網"
+  },
+  "49": {
+    "zh": "本机角色监视器",
+    "en": "Local role monitor",
+    "zhTW": "本機角色監視器"
+  },
+  "50": {
+    "zh": "Windows worker 实时状态",
+    "en": "Windows worker real-time status",
+    "zhTW": "Windows worker 即時狀態"
+  },
+  "51": {
+    "zh": "角色",
+    "en": "Role",
+    "zhTW": "角色"
+  },
+  "52": {
+    "zh": "引擎",
+    "en": "Engine",
+    "zhTW": "引擎"
+  },
+  "53": {
+    "zh": "未运行",
+    "en": "Not running",
+    "zhTW": "未執行"
+  },
+  "54": {
+    "zh": "分配层",
+    "en": "Allocated layers",
+    "zhTW": "分配層"
+  },
+  "55": {
+    "zh": "传输",
+    "en": "Transfer",
+    "zhTW": "傳輸"
+  },
+  "56": {
+    "zh": "调度计划",
+    "en": "Schedule plan",
+    "zhTW": "排程計畫"
+  },
+  "57": {
+    "zh": "Android / Windows 可任意主从搭配",
+    "en": "Android / Windows can be freely paired as primary or secondary",
+    "zhTW": "Android / Windows 可任意主從搭配"
+  },
+  "58": {
+    "zh": "搜索",
+    "en": "Search",
+    "zhTW": "搜尋"
+  },
+  "59": {
+    "zh": "搜索、筛选量化标签、断点续传、镜像源；下载到当前模型目录",
+    "en": "Search, filter by quantization tags, resume downloads, mirror sources; download to the current model directory",
+    "zhTW": "搜尋、篩選量化標籤、斷點續傳、鏡像來源；下載至目前模型目錄"
+  },
+  "60": {
+    "zh": "打开模型目录",
+    "en": "Open model directory",
+    "zhTW": "開啟模型目錄"
+  },
+  "61": {
+    "zh": "模型详情",
+    "en": "Model details",
+    "zhTW": "模型詳情"
+  },
+  "62": {
+    "zh": "搜索模型",
+    "en": "Search models",
+    "zhTW": "搜尋模型"
+  },
+  "63": {
+    "zh": "输入关键词后从 ModelScope / HuggingFace 拉取结果",
+    "en": "Enter keywords to fetch results from ModelScope / HuggingFace",
+    "zhTW": "輸入關鍵字後從 ModelScope / HuggingFace 擷取結果"
+  },
+  "64": {
+    "zh": "下载队列",
+    "en": "Download queue",
+    "zhTW": "下載佇列"
+  },
+  "65": {
+    "zh": "支持进度、取消、断点续传与 SHA 校验",
+    "en": "Supports progress, cancel, resumable downloads, and SHA verification",
+    "zhTW": "支援進度、取消、續傳與 SHA 校驗"
+  },
+  "66": {
+    "zh": "暂无下载任务",
+    "en": "No download tasks",
+    "zhTW": "尚無下載任務"
+  },
+  "67": {
+    "zh": "系统 / 引擎指标",
+    "en": "System / engine metrics",
+    "zhTW": "系統 / 引擎指標"
+  },
+  "68": {
+    "zh": "只读运行状态，不开放本机命令执行",
+    "en": "Read-only runtime status; local command execution is not enabled",
+    "zhTW": "唯讀執行狀態，不開放本機命令執行"
+  },
+  "69": {
+    "zh": "端口",
+    "en": "Port",
+    "zhTW": "連接埠"
+  },
+  "70": {
+    "zh": "设备",
+    "en": "Device",
+    "zhTW": "設備"
+  },
+  "71": {
+    "zh": "刷新状态",
+    "en": "Refresh status",
+    "zhTW": "重新整理狀態"
+  },
+  "72": {
+    "zh": "终端 / 事件流",
+    "en": "Terminal / event stream",
+    "zhTW": "終端機 / 事件流"
+  },
+  "73": {
+    "zh": "引擎、集群、API 日志实时滚动",
+    "en": "Real-time scrolling logs for engine, cluster, and API",
+    "zhTW": "引擎、叢集、API 日誌即時滾動"
+  },
+  "74": {
+    "zh": "自动滚动",
+    "en": "Auto-scroll",
+    "zhTW": "自動捲動"
+  },
+  "75": {
+    "zh": "清空",
+    "en": "Clear",
+    "zhTW": "清除"
+  },
+  "76": {
+    "zh": "API / New API 网关",
+    "en": "API / New API gateway",
+    "zhTW": "API / New API 閘道"
+  },
+  "77": {
+    "zh": "官方 New API 底层；不暴露它的网页控制台",
+    "en": "Powered by official New API; its web console is not exposed",
+    "zhTW": "以官方 New API 為底層；不暴露其網頁主控台"
+  },
+  "78": {
+    "zh": "网关状态",
+    "en": "Gateway status",
+    "zhTW": "閘道狀態"
+  },
+  "79": {
+    "zh": "网关端口",
+    "en": "Gateway port",
+    "zhTW": "閘道連接埠"
+  },
+  "80": {
+    "zh": "本地引擎渠道模型",
+    "en": "Local Engine Channel Model",
+    "zhTW": "本機引擎通道模型"
+  },
+  "81": {
+    "zh": "启动网关",
+    "en": "Start Gateway",
+    "zhTW": "啟動閘道"
+  },
+  "82": {
+    "zh": "停止",
+    "en": "Stop",
+    "zhTW": "停止"
+  },
+  "83": {
+    "zh": "初始化/登录",
+    "en": "Initialize / Sign In",
+    "zhTW": "初始化/登入"
+  },
+  "84": {
+    "zh": "同步本地引擎渠道",
+    "en": "Sync Local Engine Channels",
+    "zhTW": "同步本機引擎通道"
+  },
+  "85": {
+    "zh": "对外协议",
+    "en": "External Protocol",
+    "zhTW": "對外協定"
+  },
+  "86": {
+    "zh": "POST /v1/chat/completions  (OpenAI)\nPOST /v1/messages           (Anthropic)\nGET  /v1/models\nPOST /v1/messages          支持流式 / tools / vision",
+    "en": "POST /v1/chat/completions  (OpenAI)\nPOST /v1/messages           (Anthropic)\nGET  /v1/models\nPOST /v1/messages          Supports streaming / tools / vision",
+    "zhTW": "POST /v1/chat/completions  (OpenAI)\nPOST /v1/messages           (Anthropic)\nGET  /v1/models\nPOST /v1/messages          支援串流 / tools / vision"
+  },
+  "87": {
+    "zh": "本地 API 设置",
+    "en": "Local API Settings",
+    "zhTW": "本機 API 設定"
+  },
+  "88": {
+    "zh": "API 基址",
+    "en": "API Base URL",
+    "zhTW": "API 基底網址"
+  },
+  "89": {
+    "zh": "启用外部 API",
+    "en": "Enable External API",
+    "zhTW": "啟用外部 API"
+  },
+  "90": {
+    "zh": "允许局域网访问",
+    "en": "Allow LAN Access",
+    "zhTW": "允許區網存取"
+  },
+  "91": {
+    "zh": "保存 API 设置",
+    "en": "Save API Settings",
+    "zhTW": "儲存 API 設定"
+  },
+  "92": {
+    "zh": "渠道管理",
+    "en": "Channel Management",
+    "zhTW": "通道管理"
+  },
+  "93": {
+    "zh": "上游 OpenAI / Anthropic / Azure / DeepSeek / Ollama / 自定义",
+    "en": "Upstream OpenAI / Anthropic / Azure / DeepSeek / Ollama / Custom",
+    "zhTW": "上游 OpenAI / Anthropic / Azure / DeepSeek / Ollama / 自訂"
+  },
+  "94": {
+    "zh": "网关启动后可管理渠道",
+    "en": "Channels can be managed after the gateway is started",
+    "zhTW": "啟動閘道後可管理通道"
+  },
+  "95": {
+    "zh": "添加上游渠道",
+    "en": "Add Upstream Channel",
+    "zhTW": "新增上游通道"
+  },
+  "96": {
+    "zh": "名称",
+    "en": "Name",
+    "zhTW": "名稱"
+  },
+  "97": {
+    "zh": "类型",
+    "en": "Type",
+    "zhTW": "類型"
+  },
+  "98": {
+    "zh": "OpenAI 兼容",
+    "en": "OpenAI-Compatible",
+    "zhTW": "相容 OpenAI"
+  },
+  "99": {
+    "zh": "上游 Key",
+    "en": "Upstream Key",
+    "zhTW": "上游金鑰"
+  },
+  "100": {
+    "zh": "模型列表（逗号分隔）",
+    "en": "Model list (comma-separated)",
+    "zhTW": "模型清單（逗號分隔）"
+  },
+  "101": {
+    "zh": "分组",
+    "en": "Group",
+    "zhTW": "分組"
+  },
+  "102": {
+    "zh": "优先级",
+    "en": "Priority",
+    "zhTW": "優先順序"
+  },
+  "103": {
+    "zh": "添加渠道",
+    "en": "Add Channel",
+    "zhTW": "新增管道"
+  },
+  "104": {
+    "zh": "Token / 分发",
+    "en": "Token / Distribution",
+    "zhTW": "Token / 分發"
+  },
+  "105": {
+    "zh": "额度、模型白名单、过期、限流",
+    "en": "Quota, model allowlist, expiration, rate limiting",
+    "zhTW": "額度、模型白名單、到期、限流"
+  },
+  "106": {
+    "zh": "网关启动后可管理 Token",
+    "en": "Tokens can be managed after the gateway starts",
+    "zhTW": "閘道啟動後即可管理 Token"
+  },
+  "107": {
+    "zh": "新建 Token",
+    "en": "New Token",
+    "zhTW": "新增 Token"
+  },
+  "108": {
+    "zh": "额度（0=无限）",
+    "en": "Quota (0 = unlimited)",
+    "zhTW": "額度（0 = 無限）"
+  },
+  "109": {
+    "zh": "模型白名单",
+    "en": "Model allowlist",
+    "zhTW": "模型白名單"
+  },
+  "110": {
+    "zh": "限制 IP",
+    "en": "Restrict IP",
+    "zhTW": "限制 IP"
+  },
+  "111": {
+    "zh": "无限额度",
+    "en": "Unlimited quota",
+    "zhTW": "無限額度"
+  },
+  "112": {
+    "zh": "创建 Token",
+    "en": "Create Token",
+    "zhTW": "建立 Token"
+  },
+  "113": {
+    "zh": "路径与引擎",
+    "en": "Path & Engine",
+    "zhTW": "路徑與引擎"
+  },
+  "114": {
+    "zh": "首次打开可修改，写入 config.json",
+    "en": "Editable on first open, written to config.json",
+    "zhTW": "首次開啟時可修改，寫入 config.json"
+  },
+  "115": {
+    "zh": "Windows 引擎",
+    "en": "Windows Engine",
+    "zhTW": "Windows 引擎"
+  },
+  "116": {
+    "zh": "保存路径",
+    "en": "Save Path",
+    "zhTW": "儲存路徑"
+  },
+  "117": {
+    "zh": "扫描模型",
+    "en": "Scan Models",
+    "zhTW": "掃描模型"
+  },
+  "118": {
+    "zh": "推理参数",
+    "en": "Inference Parameters",
+    "zhTW": "推論參數"
+  },
+  "119": {
+    "zh": "Windows / Android 协同推理共用主设备参数",
+    "en": "Windows / Android collaborative inference shares the main device parameters",
+    "zhTW": "Windows / Android 協同推論共用主裝置參數"
+  },
+  "120": {
+    "zh": "批大小",
+    "en": "Batch size",
+    "zhTW": "批次大小"
+  },
+  "121": {
+    "zh": "线程",
+    "en": "Threads",
+    "zhTW": "執行緒"
+  },
+  "122": {
+    "zh": "arena MiB（0=自动）",
+    "en": "arena MiB (0=auto)",
+    "zhTW": "arena MiB（0=自動）"
+  },
+  "123": {
+    "zh": "最大输出 token",
+    "en": "Max output tokens",
+    "zhTW": "最大輸出 token"
+  },
+  "124": {
+    "zh": "温度",
+    "en": "Temperature",
+    "zhTW": "溫度"
+  },
+  "125": {
+    "zh": "使用聊天模板",
+    "en": "Use chat template",
+    "zhTW": "使用聊天範本"
+  },
+  "126": {
+    "zh": "系统提示词",
+    "en": "System prompt",
+    "zhTW": "系統提示詞"
+  },
+  "127": {
+    "zh": "保存推理设置",
+    "en": "Save inference settings",
+    "zhTW": "儲存推論設定"
+  },
+  "128": {
+    "zh": "当前状态",
+    "en": "Current status",
+    "zhTW": "目前狀態"
+  },
+  "129": {
+    "zh": "配置保存在 Windows 应用目录",
+    "en": "Configuration saved in Windows app directory",
+    "zhTW": "設定儲存於 Windows 應用程式目錄"
+  },
+  "130": {
+    "zh": "配置文件",
+    "en": "Configuration file",
+    "zhTW": "設定檔"
+  },
+  "131": {
+    "zh": "模型数",
+    "en": "Model count",
+    "zhTW": "模型數"
+  },
+  "132": {
+    "zh": "终端 / 引擎日志",
+    "en": "Terminal / engine logs",
+    "zhTW": "終端機 / 引擎日誌"
+  },
+  "133": {
+    "zh": "实时输出，关闭抽屉不影响后台",
+    "en": "Real-time output; closing the drawer does not affect the background",
+    "zhTW": "即時輸出，關閉抽屜不影響背景執行"
+  },
+  "134": {
+    "zh": "终端日志",
+    "en": "Terminal log",
+    "zhTW": "終端機日誌"
+  },
+  "135": {
+    "zh": "主题",
+    "en": "Theme",
+    "zhTW": "主題"
+  },
+  "136": {
+    "zh": "输入消息，Enter 发送，Shift+Enter 换行…",
+    "en": "Type a message, Enter to send, Shift+Enter for newline…",
+    "zhTW": "輸入訊息，Enter 發送，Shift+Enter 換行…"
+  },
+  "137": {
+    "zh": "Horn Studio 集群",
+    "en": "Horn Studio cluster",
+    "zhTW": "Horn Studio 叢集"
+  },
+  "138": {
+    "zh": "留空自动免码",
+    "en": "Leave blank to auto (no code)",
+    "zhTW": "留空自動免碼"
+  },
+  "139": {
+    "zh": "搜索模型名称 / 仓库 / 量化…",
+    "en": "Search model name / repo / quantization…",
+    "zhTW": "搜尋模型名稱 / 儲存庫 / 量化…"
+  },
+  "140": {
+    "zh": "留空表示不鉴权",
+    "en": "Leave blank for no authentication",
+    "zhTW": "留空表示不驗證"
+  },
+  "141": {
+    "zh": "可留空",
+    "en": "Optional",
+    "zhTW": "可留空"
+  },
+  "142": {
+    "zh": ") text = `主设备 · ${(c.peers || []).length} 从设备`;\n  else if (role ===",
+    "en": ") text = `Primary device · ${(c.peers || []).length} secondary devices`;\n  else if (role ===",
+    "zhTW": ") text = `主設備 · ${(c.peers || []).length} 從設備`;\n  else if (role ==="
+  },
+  "143": {
+    "zh": ").textContent = running ? `引擎 :${e.port}` : (e?.last_error ?",
+    "en": ").textContent = running ? `Engine :${e.port}` : (e?.last_error ?",
+    "zhTW": ").textContent = running ? `引擎 :${e.port}` : (e?.last_error ?"
+  },
+  "144": {
+    "zh": ").textContent = running ? `运行中 :${e.port}` :",
+    "en": ").textContent = running ? `Running :${e.port}` :",
+    "zhTW": ").textContent = running ? `執行中 :${e.port}` :"
+  },
+  "145": {
+    "zh": ">加载</button>\n      </div>`;\n    card.addEventListener(",
+    "en": ">Load</button>\n      </div>`;\n    card.addEventListener(",
+    "zhTW": ">載入</button>\n      </div>`;\n    card.addEventListener("
+  },
+  "146": {
+    "zh": "} · ${(c.peers || []).length} 台在线`;\n}\nfunction renderMessages() {\n  const box = $(",
+    "en": "} · ${(c.peers || []).length} online`;\n}\nfunction renderMessages() {\n  const box = $(",
+    "zhTW": "} · ${(c.peers || []).length} 台線上`;\n}\nfunction renderMessages() {\n  const box = $("
+  },
+  "147": {
+    "zh": ">Horn AI.Studio Windows · 本地/集群推理</div>`;\n  }\n  for (const m of cur.messages) {\n    const el = document.createElement(",
+    "en": ">Horn AI.Studio Windows · Local/Cluster Inference</div>`;\n  }\n  for (const m of cur.messages) {\n    const el = document.createElement(",
+    "zhTW": ">Horn AI.Studio Windows · 本地/叢集推理</div>`;\n  }\n  for (const m of cur.messages) {\n    const el = document.createElement("
+  },
+  "148": {
+    "zh": "><summary>思考过程</summary>${esc(m.reasoning)}</details>` + esc(m.content ||",
+    "en": "><summary>Reasoning</summary>${esc(m.reasoning)}</details>` + esc(m.content ||",
+    "zhTW": "><summary>思考過程</summary>${esc(m.reasoning)}</details>` + esc(m.content ||"
+  },
+  "149": {
+    "zh": "><summary>思考过程</summary>${esc(assistant.reasoning)}</details>` :",
+    "en": "><summary>Reasoning</summary>${esc(assistant.reasoning)}</details>` :",
+    "zhTW": "><summary>思考過程</summary>${esc(assistant.reasoning)}</details>` :"
+  },
+  "150": {
+    "zh": ")} · ${p.freeMem || 0} MiB · ${p.cores || 0} 核 · 负载 ${(p.load || 0).toFixed(2)}</div></div>\n      <div class=",
+    "en": ")} · ${p.freeMem || 0} MiB · ${p.cores || 0} cores · load ${(p.load || 0).toFixed(2)}</div></div>\n      <div class=\"",
+    "zhTW": ")} · ${p.freeMem || 0} MiB · ${p.cores || 0} 核 · 負載 ${(p.load || 0).toFixed(2)}</div></div>\n      <div class=\""
+  },
+  "151": {
+    "zh": ">在线</div>\n    </div>`).join(",
+    "en": ">Online</div>\n    </div>`).join(",
+    "zhTW": ">線上</div>\n    </div>`).join("
+  },
+  "152": {
+    "zh": ">暂无在线设备</div>`;\n  const found = c.discovered || [];\n  $(",
+    "en": ">No devices online</div>`;\n  const found = c.discovered || [];\n  $(",
+    "zhTW": ">暫無線上設備</div>`;\n  const found = c.discovered || [];\n  $("
+  },
+  "153": {
+    "zh": ">暂无计划</div>`;\n  renderTransfer(c);\n}\nfunction estimatePlans(peers, total) {\n  if (!peers.length) return [];\n  const reserve = 3, available = Math.max(peers.length, total - reserve);\n  const counts = peers.map(() => 1);\n  let left = available - peers.length;\n  while (left-- > 0) counts[counts.indexOf(Math.min(...counts))]++;\n  let cur = 0;\n  return peers.map((p, i) => { const start = cur, end = start + counts[i] - 1; cur = end + 1; return { name: p.name || p.address, start, end, count: counts[i] }; });\n}\nfunction renderTransfer(c) {\n  const p = Math.max(0, Math.min(1, c.transfer_progress || 0));\n  $(",
+    "en": ">No plans</div>`;\n  renderTransfer(c);\n}\nfunction estimatePlans(peers, total) {\n  if (!peers.length) return [];\n  const reserve = 3, available = Math.max(peers.length, total - reserve);\n  const counts = peers.map(() => 1);\n  let left = available - peers.length;\n  while (left-- > 0) counts[counts.indexOf(Math.min(...counts))]++;\n  let cur = 0;\n  return peers.map((p, i) => { const start = cur, end = start + counts[i] - 1; cur = end + 1; return { name: p.name || p.address, start, end, count: counts[i] }; });\n}\nfunction renderTransfer(c) {\n  const p = Math.max(0, Math.min(1, c.transfer_progress || 0));\n  $(",
+    "zhTW": ">暫無計畫</div>`;\n  renderTransfer(c);\n}\nfunction estimatePlans(peers, total) {\n  if (!peers.length) return [];\n  const reserve = 3, available = Math.max(peers.length, total - reserve);\n  const counts = peers.map(() => 1);\n  let left = available - peers.length;\n  while (left-- > 0) counts[counts.indexOf(Math.min(...counts))]++;\n  let cur = 0;\n  return peers.map((p, i) => { const start = cur, end = start + counts[i] - 1; cur = end + 1; return { name: p.name || p.address, start, end, count: counts[i] }; });\n}\nfunction renderTransfer(c) {\n  const p = Math.max(0, Math.min(1, c.transfer_progress || 0));\n  $("
+  },
+  "154": {
+    "zh": ").textContent = c.transfer_error ? `错误: ${c.transfer_error}` : (c.transfer_message ||",
+    "en": ").textContent = c.transfer_error ? `Error: ${c.transfer_error}` : (c.transfer_message ||",
+    "zhTW": ").textContent = c.transfer_error ? `錯誤: ${c.transfer_error}` : (c.transfer_message ||"
+  },
+  "155": {
+    "zh": "}); toast(`发现 ${r.found?.length || 0} 台设备`); await refreshState(); }\n  catch (e) { toast(e.message); }\n});\n$(",
+    "en": "}); toast(`Found ${r.found?.length || 0} devices`); await refreshState(); }\n  catch (e) { toast(e.message); }\n});\n$(\"",
+    "zhTW": "}); toast(`發現 ${r.found?.length || 0} 台設備`); await refreshState(); }\n  catch (e) { toast(e.message); }\n});\n$(\""
+  },
+  "156": {
+    "zh": ").textContent = g.admin?.configured ? `管理员 ${g.admin.username}` :",
+    "en": ").textContent = g.admin?.configured ? `Admin ${g.admin.username}` :",
+    "zhTW": ").textContent = g.admin?.configured ? `管理員 ${g.admin.username}` :"
+  },
+  "157": {
+    "zh": ">还没有上游渠道</div>`;\n  $$(",
+    "en": ">No upstream channels yet</div>`;\n  $$(\"",
+    "zhTW": ">還沒有上游管道</div>`;\n  $$(\""
+  },
+  "158": {
+    "zh": ">还没有 Token</div>`;\n  $$(",
+    "en": ">No tokens yet</div>`;\n  $$(\"",
+    "zhTW": ">還沒有 Token</div>`;\n  $$(\""
+  },
+  "159": {
+    "zh": ">正在查询 ${esc(src)}…</div></div>`;\n  try {\n    const r = await api(`/api/market/search?source=${encodeURIComponent(src)}&q=${encodeURIComponent(q)}`);\n    renderMarket(r.results || []);\n  } catch (e) {\n    $(",
+    "en": ">Searching ${esc(src)}…</div></div>`;\n  try {\n    const r = await api(`/api/market/search?source=${encodeURIComponent(src)}&q=${encodeURIComponent(q)}`);\n    renderMarket(r.results || []);\n  } catch (e) {\n    $(\"",
+    "zhTW": ">正在查詢 ${esc(src)}…</div></div>`;\n  try {\n    const r = await api(`/api/market/search?source=${encodeURIComponent(src)}&q=${encodeURIComponent(q)}`);\n    renderMarket(r.results || []);\n  } catch (e) {\n    $(\""
+  },
+  "160": {
+    "zh": ">没有结果</div></div>`; return; }\n  $(",
+    "en": ">No results</div></div>`; return; }\n  $(\"",
+    "zhTW": ">沒有結果</div></div>`; return; }\n  $(\""
+  },
+  "161": {
+    "zh": ">download</span>下载</button>\n      <button class=",
+    "en": ">download</span>Download</button>\n      <button class=\"",
+    "zhTW": ">download</span>下載</button>\n      <button class=\""
+  },
+  "162": {
+    "zh": ">详情</button></div>\n    </div>`).join(",
+    "en": ">Details</button></div>\n    </div>`).join(\"",
+    "zhTW": ">詳情</button></div>\n    </div>`).join(\""
+  },
+  "163": {
+    "zh": "} · ${item.downloads || 0} 次下载`;\n  $(",
+    "en": "} · ${item.downloads || 0} downloads`;\n  $(\"",
+    "zhTW": "} · ${item.downloads || 0} 次下載`;\n  $(\""
+  },
+  "164": {
+    "zh": ">正在读取文件列表…</div>`;\n  try {\n    const r = await api(`/api/market/files?source=${encodeURIComponent(item.source)}&repo=${encodeURIComponent(item.repo || item.id)}`);\n    const files = r.files || [];\n    if (!files.length) { $(",
+    "en": ">Reading file list…</div>`;\n  try {\n    const r = await api(`/api/market/files?source=${encodeURIComponent(item.source)}&repo=${encodeURIComponent(item.repo || item.id)}`);\n    const files = r.files || [];\n    if (!files.length) { $(\"",
+    "zhTW": ">正在讀取檔案清單…</div>`;\n  try {\n    const r = await api(`/api/market/files?source=${encodeURIComponent(item.source)}&repo=${encodeURIComponent(item.repo || item.id)}`);\n    const files = r.files || [];\n    if (!files.length) { $(\""
+  },
+  "165": {
+    "zh": ">没有可下载的 GGUF 文件</div>`; return; }\n    $(",
+    "en": ">No downloadable GGUF files</div>`; return; }\n    $(\"",
+    "zhTW": ">沒有可下載的 GGUF 檔案</div>`; return; }\n    $(\""
+  },
+  "166": {
+    "zh": ">下载</button></div>`).join(",
+    "en": ">Download</button></div>`).join(\"",
+    "zhTW": ">下載</button></div>`).join(\""
+  },
+  "167": {
+    "zh": ">暂无下载任务</div>`; return; }\n  box.innerHTML = items.map(d => `<div class=",
+    "en": ">No download tasks</div>`; return; }\n  box.innerHTML = items.map(d => `<div class=\"",
+    "zhTW": ">暫無下載任務</div>`; return; }\n  box.innerHTML = items.map(d => `<div class=\""
+  }
+}

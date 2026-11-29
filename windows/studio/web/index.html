@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-scheme="purple">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>diskinfer · Windows</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/custom.css">
+<link rel="stylesheet" href="/chat.css">
+</head>
+<body>
+<div class="hs-shell">
+  <aside class="hs-rail">
+    <nav class="hs-nav">
+      <button class="hs-nav-item active" data-page="models"><span class="material-symbols-rounded">inventory_2</span><span>模型</span></button>
+      <button class="hs-nav-item" data-page="chat"><span class="material-symbols-rounded">chat</span><span>对话</span></button>
+      <button class="hs-nav-item" data-page="cluster"><span class="material-symbols-rounded">hub</span><span>集群</span></button>
+      <button class="hs-nav-item" data-page="api"><span class="material-symbols-rounded">api</span><span>API</span></button>
+      <button class="hs-nav-item" data-page="market"><span class="material-symbols-rounded">storefront</span><span>模型市场</span></button>
+      <button class="hs-nav-item" data-page="terminal"><span class="material-symbols-rounded">terminal</span><span>终端</span></button>
+      <button class="hs-nav-item" data-page="settings"><span class="material-symbols-rounded">settings</span><span>设置</span></button>
+    </nav>
+    <div class="hs-rail-foot">
+      <div class="hs-engine-pill" id="enginePill"><span class="hs-dot"></span><span id="enginePillText">引擎未加载</span></div>
+      <button class="icon-btn" id="logToggle" title="终端日志"><span class="material-symbols-rounded">terminal</span></button>
+      <button class="icon-btn" id="themeToggle" title="主题"><span class="material-symbols-rounded">dark_mode</span></button>
+    </div>
+  </aside>
+
+  <main class="hs-main">
+    <header class="hs-topbar">
+      <div>
+        <div class="hs-crumb label-medium" id="crumb">diskinfer / 模型</div>
+        <div class="hs-title headline-medium" id="pageTitle">模型</div>
+        <div class="hs-subtitle" id="pageSubtitle">管理本地 GGUF 模型、加载参数与运行状态</div>
+      </div>
+      <div class="hs-top-actions">
+        <span class="chip" id="clusterChip"><span class="material-symbols-rounded">hub</span><span>未组网</span></span>
+        <span class="chip" id="deviceChip"><span class="material-symbols-rounded">computer</span><span>Windows</span></span>
+        <a class="btn btn-outlined btn-sm" href="/" target="_blank"><span class="material-symbols-rounded">open_in_browser</span>浏览器打开</a>
+      </div>
+    </header>
+
+    <div class="hs-content">
+      <!-- ================= models ================= -->
+      <section class="hs-page active" id="page-models">
+        <div class="hs-model-stats">
+          <div class="stat-card"><div class="stat-icon"><span class="material-symbols-rounded">inventory_2</span></div><div class="stat-copy"><span class="label">模型总数</span><span class="value" id="modelCount">0</span></div></div>
+          <div class="stat-card"><div class="stat-icon"><span class="material-symbols-rounded">database</span></div><div class="stat-copy"><span class="label">占用空间</span><span class="value" id="modelTotalSize">0 B</span></div></div>
+          <div class="stat-card"><div class="stat-icon"><span class="material-symbols-rounded">memory</span></div><div class="stat-copy"><span class="label">引擎状态</span><span class="value" id="modelEngineState">未加载</span></div></div>
+        </div>
+        <div class="hs-toolbar">
+          <div class="hs-search"><span class="material-symbols-rounded">search</span><input id="modelSearch" placeholder="搜索模型"></div>
+          <div class="hs-toolbar-actions">
+            <button class="btn btn-tonal btn-sm" id="scanModels"><span class="material-symbols-rounded">refresh</span>重新扫描</button>
+            <button class="btn btn-filled btn-sm" id="addModel"><span class="material-symbols-rounded">add</span>导入模型</button>
+          </div>
+        </div>
+        <div class="hs-banner" id="modelDirBanner">
+          <div><strong>模型目录</strong><span class="hs-muted" id="modelDirText">F:/Diskinfer/models</span></div>
+          <button class="btn btn-text btn-sm" data-page-jump="settings">修改</button>
+        </div>
+        <details class="hs-advanced"><summary>高级筛选 / 加载参数（默认沿用全局配置）</summary>
+          <div class="hs-form-grid two">
+            <label>架构筛选<select id="modelArchFilter"><option value="">全部</option><option value="qwen35">qwen35</option><option value="qwen3">qwen3</option><option value="llama">llama</option></select></label>
+            <label>排序<select id="modelSort"><option value="name">名称</option><option value="size">大小</option><option value="mtime">时间</option></select></label>
+            <label>加载上下文覆盖<input id="loadCtx" type="number" placeholder="留空用全局"></label>
+            <label>加载线程覆盖<input id="loadThreads" type="number" placeholder="留空用全局"></label>
+            <label>arena 覆盖<input id="loadArena" type="number" placeholder="留空用全局"></label>
+            <label>mmap / 流式<select id="loadStream"><option value="">默认</option><option value="1">流式</option><option value="0">关闭</option></select></label>
+          </div>
+          <div class="body-small hs-muted">这些覆盖只影响下一次加载；留空保持原版行为。</div>
+        </details>
+        <div class="hs-model-grid" id="modelGrid"></div>
+        <div class="hs-empty" id="modelEmpty" hidden>
+          <span class="material-symbols-rounded">inventory_2</span>
+          <div class="title-medium">模型库为空</div>
+          <div class="body-small hs-muted">把 GGUF 放进模型目录，或点击“导入模型”填写绝对路径。</div>
+        </div>
+      </section>
+
+      <!-- ================= chat ================= -->
+      <section class="hs-page" id="page-chat">
+        <div class="chat-shell">
+          <aside class="chat-history">
+            <div class="chat-history-head">
+              <div>
+                <div class="label-large hs-muted">对话</div>
+                <div class="title-medium">历史</div>
+              </div>
+              <button class="icon-btn filled" id="newChat" title="新对话"><span class="material-symbols-rounded">add</span></button>
+            </div>
+            <div class="hs-session-list" id="sessionList"></div>
+            <div class="chat-history-foot">
+              <span class="material-symbols-rounded">history</span>
+              <span>对话历史保存在本机</span>
+            </div>
+          </aside>
+
+          <main class="chat-main">
+            <header class="chat-header">
+              <div class="chat-title-group">
+                <div class="chat-assistant-icon"><span class="material-symbols-rounded">graphic_eq</span></div>
+                <div class="chat-title-text">
+                  <div class="title-large" id="chatTitle">新对话</div>
+                  <div class="body-small hs-muted" id="chatModel">未选择模型</div>
+                </div>
+              </div>
+              <div class="chat-header-actions">
+                <button class="icon-btn" id="clearChat" title="清空当前对话"><span class="material-symbols-rounded">delete_sweep</span></button>
+                <button class="icon-btn" id="stopChat" title="停止生成"><span class="material-symbols-rounded">stop_circle</span></button>
+              </div>
+            </header>
+
+            <div class="chat-param-row">
+              <span class="param-pill"><span class="dot" id="chatEngineDot"></span><span id="chatEngineState">未加载</span></span>
+              <span class="param-pill" id="chatModelPill">未选择模型</span>
+              <span class="param-pill">ctx <b id="chatCtx">—</b></span>
+              <span class="param-pill" id="chatClusterPill">未组网</span>
+            </div>
+
+            <div class="chat-generation" id="genBar" hidden>
+              <span class="pulse-dot"></span>
+              <span class="body-small hs-muted" id="genText">生成中…</span>
+              <div class="gen-track"><div id="genFill"></div></div>
+            </div>
+
+            <div class="chat-scroll" id="chatScroll">
+              <div class="chat-messages" id="messages"></div>
+              <button class="scroll-bottom" id="scrollBottom" hidden title="回到底部"><span class="material-symbols-rounded">arrow_downward</span></button>
+            </div>
+
+            <div class="composer-wrap">
+              <div class="composer-chips">
+                <button class="composer-chip" id="chatThinking" title="当前引擎开启思考时显示 reasoning" disabled>
+                  <span class="material-symbols-rounded">psychology</span>深度思考
+                </button>
+                <button class="composer-chip" id="chatAttachImage" title="Windows 本地引擎暂未配置视觉投影">
+                  <span class="material-symbols-rounded">image</span>图片
+                </button>
+                <button class="composer-chip" id="chatAttachFile" title="附加文本文件内容">
+                  <span class="material-symbols-rounded">attach_file</span>文件
+                </button>
+                <span class="composer-spacer"></span>
+                <span class="composer-count" id="chatCount">0</span>
+              </div>
+              <div class="composer-box">
+                <textarea id="chatInput" rows="1" placeholder="输入消息，Enter 发送，Shift+Enter 换行…"></textarea>
+                <button class="send-button" id="sendChat" title="发送"><span class="material-symbols-rounded">send</span></button>
+                <button class="send-button stop-button" id="stopChat2" title="停止" hidden><span class="material-symbols-rounded">stop</span></button>
+              </div>
+              <div class="composer-hint"><span id="chatAttachmentName"></span><span class="composer-keys">Enter 发送 · Shift+Enter 换行</span></div>
+            </div>
+          </main>
+
+          <aside class="chat-inspector">
+            <div class="inspector-card">
+              <div class="inspector-title"><span class="material-symbols-rounded">speed</span><span>运行状态</span></div>
+              <div class="hs-kv"><span>引擎</span><b id="chatEngineState2">未加载</b></div>
+              <div class="hs-kv"><span>上下文</span><b id="chatCtx2">—</b></div>
+              <div class="hs-kv"><span>生成 token</span><b id="chatTokens">0</b></div>
+              <div class="hs-kv"><span>速度</span><b id="chatSpeed">—</b></div>
+            </div>
+            <div class="inspector-card">
+              <div class="inspector-title"><span class="material-symbols-rounded">account_tree</span><span>层进度</span></div>
+              <div class="hs-layerbar"><div id="layerBarFill"></div></div>
+              <div class="body-small hs-muted" id="layerText">等待推理</div>
+              <div class="hs-kv"><span>集群</span><b id="chatCluster">未组网</b></div>
+            </div>
+            <details class="inspector-card hs-advanced" open><summary>生成参数</summary>
+              <div class="hs-form-grid two">
+                <label>温度<input id="chatTemp" type="number" step="0.1" value="0.7"></label>
+                <label>top_p<input id="chatTopP" type="number" step="0.01" value="0.95"></label>
+                <label>top_k<input id="chatTopK" type="number" value="40"></label>
+                <label>最大 token<input id="chatMaxTokens" type="number" value="512"></label>
+                <label>seed<input id="chatSeed" type="number" value="-1"></label>
+                <label>重复惩罚<input id="chatRepeat" type="number" step="0.01" value="1"></label>
+              </div>
+            </details>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ================= cluster ================= -->
+      <section class="hs-page" id="page-cluster">
+        <div class="hs-cluster-grid">
+          <div class="hs-cluster-left">
+            <div class="hs-card">
+              <div class="hs-card-title"><span class="material-symbols-rounded">groups</span><div><div class="title-medium">组网</div><div class="body-small hs-muted">UDP 3249 自动发现 · TCP 3249 控制 · 免配对码可直连</div></div></div>
+              <div class="hs-segmented" id="roleSwitch">
+                <button data-role="master">主设备</button>
+                <button data-role="worker">副设备</button>
+                <button data-role="none">未组网</button>
+              </div>
+              <div class="hs-form-grid">
+                <label>组名<input id="clusterGroup" placeholder="Horn Studio 集群"></label>
+                <label>控制端口<input id="clusterPort" type="number" value="3249"></label>
+                <label id="joinHostWrap" hidden>主设备 IP<input id="joinHost" placeholder="192.168.1.10"></label>
+                <label id="joinCodeWrap" hidden>配对码（可空）<input id="joinCode" placeholder="留空自动免码"></label>
+              </div>
+              <div class="hs-button-row">
+                <button class="btn btn-filled btn-sm" id="clusterStart">创建/连接</button>
+                <button class="btn btn-tonal btn-sm" id="clusterDiscover"><span class="material-symbols-rounded">radar</span>发现设备</button>
+                <button class="btn btn-text btn-sm" id="clusterStop">停止组网</button>
+              </div>
+              <div class="hs-status-line body-small" id="clusterMessage">未组网</div>
+            </div>
+
+            <div class="hs-card">
+              <div class="hs-card-title"><span class="material-symbols-rounded">lan</span><div><div class="title-medium">在线设备</div><div class="body-small hs-muted">自动按内存/核心/负载分配层</div></div></div>
+              <div class="hs-peer-list" id="peerList"></div>
+              <div class="hs-discovered" id="discoveredList"></div>
+            </div>
+
+            <div class="hs-card">
+              <div class="hs-card-title"><span class="material-symbols-rounded">account_tree</span><div><div class="title-medium">拓扑 / 主从链路</div><div class="body-small hs-muted">按当前层计划显示主设备与副设备链路</div></div></div>
+              <div class="hs-topology" id="topology"><div class="body-small hs-muted">组网后显示</div></div>
+            </div>
+          </div>
+
+          <div class="hs-cluster-right">
+            <div class="hs-card">
+              <div class="hs-card-title"><span class="material-symbols-rounded">account_tree</span><div><div class="title-medium">协同推理</div><div class="body-small hs-muted">主设备保留最后 3 层与采样，其余按设备加权拆分</div></div></div>
+              <div class="hs-form-grid two">
+                <label>总层数<input id="totalLayers" type="number" value="24"></label>
+                <label>主设备分界<input id="masterSplit" type="number" value="0" readonly></label>
+              </div>
+              <div class="hs-button-row">
+                <button class="btn btn-filled btn-sm" id="startInference"><span class="material-symbols-rounded">play_arrow</span>开始协同推理</button>
+                <button class="btn btn-tonal btn-sm" id="stopInference">停止推理</button>
+                <button class="btn btn-outlined btn-sm" id="distributeModel"><span class="material-symbols-rounded">upload</span>分发完整模型</button>
+                <button class="btn btn-outlined btn-sm" id="distributeShard"><span class="material-symbols-rounded">view_agenda</span>分发按层分片</button>
+              </div>
+              <div class="hs-status-line body-small" id="inferenceMessage">等待组网</div>
+              <details class="hs-advanced"><summary>手动层区间（高级）</summary>
+                <div class="hs-form-grid">
+                  <label>副设备层区间（每台一行，格式 0-20）<textarea id="manualLayers" rows="3" placeholder="0-20"></textarea></label>
+                </div>
+                <div class="body-small hs-muted">留空使用自动加权分配；当前后端按自动计划下发。</div>
+              </details>
+              <div class="hs-transfer"><div class="hs-progress"><div id="transferFill"></div></div><span class="body-small hs-muted" id="transferText"></span></div>
+            </div>
+
+            <div class="hs-card" id="workerCard">
+              <div class="hs-card-title"><span class="material-symbols-rounded">memory</span><div><div class="title-medium">本机角色监视器</div><div class="body-small hs-muted">Windows worker 实时状态</div></div></div>
+              <div class="hs-kv"><span>角色</span><b id="localRole">未组网</b></div>
+              <div class="hs-kv"><span>引擎</span><b id="localEngine">未运行</b></div>
+              <div class="hs-kv"><span>分配层</span><b id="localLayers">—</b></div>
+              <div class="hs-kv"><span>传输</span><b id="localTransfer">—</b></div>
+              <pre class="hs-mini-log" id="workerLog"></pre>
+            </div>
+
+            <div class="hs-card">
+              <div class="hs-card-title"><span class="material-symbols-rounded">route</span><div><div class="title-medium">调度计划</div><div class="body-small hs-muted">Android / Windows 可任意主从搭配</div></div></div>
+              <div class="hs-plan" id="planList"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= model market ================= -->
+      <section class="hs-page" id="page-market">
+        <div class="hs-toolbar">
+          <div class="hs-search"><span class="material-symbols-rounded">search</span><input id="marketSearch" placeholder="搜索模型名称 / 仓库 / 量化…"></div>
+          <div class="hs-toolbar-actions">
+            <select id="marketSource" class="hs-select"><option value="modelscope">ModelScope</option><option value="hf">HuggingFace</option><option value="hf-mirror">HF Mirror</option></select>
+            <select id="marketQuant" class="hs-select"><option value="">全部量化</option><option value="GGUF">GGUF</option><option value="Q4">Q4</option><option value="Q5">Q5</option><option value="Q8">Q8</option><option value="F16">F16</option></select>
+            <select id="marketSort" class="hs-select"><option value="downloads">按下载量</option><option value="size">按大小</option><option value="name">按名称</option></select>
+            <button class="btn btn-filled btn-sm" id="marketSearchBtn"><span class="material-symbols-rounded">search</span>搜索</button>
+          </div>
+        </div>
+        <div class="hs-banner">
+          <div><strong>模型市场</strong><span class="hs-muted">搜索、筛选量化标签、断点续传、镜像源；下载到当前模型目录</span></div>
+          <button class="btn btn-text btn-sm" id="marketOpenDir">打开模型目录</button>
+        </div>
+        <div class="hs-card hs-market-detail" id="marketDetail" style="display:none"><div class="hs-card-title"><span class="material-symbols-rounded">info</span><div><div class="title-medium" id="marketDetailTitle">模型详情</div><div class="body-small hs-muted" id="marketDetailMeta"></div></div><button class="icon-btn" id="marketDetailClose"><span class="material-symbols-rounded">close</span></button></div><div id="marketFileList" class="hs-download-list"></div></div>
+        <div class="hs-market-grid" id="marketResults">
+          <div class="hs-empty"><span class="material-symbols-rounded">storefront</span><div class="title-medium">搜索模型</div><div class="body-small hs-muted">输入关键词后从 ModelScope / HuggingFace 拉取结果</div></div>
+        </div>
+        <div class="hs-card">
+          <div class="hs-card-title"><span class="material-symbols-rounded">download</span><div><div class="title-medium">下载队列</div><div class="body-small hs-muted">支持进度、取消、断点续传与 SHA 校验</div></div></div>
+          <div class="hs-download-list" id="downloadQueue"><div class="body-small hs-muted">暂无下载任务</div></div>
+        </div>
+      </section>
+
+      <!-- ================= terminal ================= -->
+      <section class="hs-page" id="page-terminal">
+        <div class="hs-terminal-grid">
+          <div class="hs-card">
+            <div class="hs-card-title"><span class="material-symbols-rounded">monitoring</span><div><div class="title-medium">系统 / 引擎指标</div><div class="body-small hs-muted">只读运行状态，不开放本机命令执行</div></div></div>
+            <div class="hs-metric-grid">
+              <div class="hs-metric"><span>引擎</span><b id="termEngine">未运行</b></div>
+              <div class="hs-metric"><span>端口</span><b id="termPort">—</b></div>
+              <div class="hs-metric"><span>集群</span><b id="termCluster">未组网</b></div>
+              <div class="hs-metric"><span>设备</span><b id="termPeers">0</b></div>
+              <div class="hs-metric"><span>生成 token</span><b id="termTokens">0</b></div>
+              <div class="hs-metric"><span>速度</span><b id="termSpeed">—</b></div>
+            </div>
+            <div class="hs-button-row"><button class="btn btn-tonal btn-sm" id="termRefresh"><span class="material-symbols-rounded">refresh</span>刷新状态</button></div>
+          </div>
+          <div class="hs-card hs-terminal-card">
+            <div class="hs-card-title"><span class="material-symbols-rounded">terminal</span><div><div class="title-medium">终端 / 事件流</div><div class="body-small hs-muted">引擎、集群、API 日志实时滚动</div></div></div>
+            <div class="hs-terminal-toolbar"><label class="hs-check"><input type="checkbox" id="termAutoscroll" checked> 自动滚动</label><button class="btn btn-text btn-sm" id="termClear">清空</button></div>
+            <pre class="hs-terminal" id="terminalView" data-i18n-skip></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= api / New API gateway ================= -->
+      <section class="hs-page" id="page-api">
+        <div class="hs-two-col">
+          <div class="hs-card">
+            <div class="hs-card-title"><span class="material-symbols-rounded">api</span><div><div class="title-medium">API / New API 网关</div><div class="body-small hs-muted">官方 New API 底层；不暴露它的网页控制台</div></div></div>
+            <div class="hs-status-row"><span>网关状态</span><b id="gwStatus">未运行</b><span class="hs-muted" id="gwAdmin"></span></div>
+            <div class="hs-form-grid two">
+              <label>网关端口<input id="gwPort" type="number" value="3001"></label>
+              <label>本地引擎渠道模型<input id="gwLocalModel" readonly></label>
+            </div>
+            <div class="hs-button-row">
+              <button class="btn btn-filled btn-sm" id="gwStart">启动网关</button>
+              <button class="btn btn-tonal btn-sm" id="gwStop">停止</button>
+              <button class="btn btn-outlined btn-sm" id="gwSetup">初始化/登录</button>
+              <button class="btn btn-text btn-sm" id="gwSyncLocal">同步本地引擎渠道</button>
+              <button class="btn btn-text btn-sm" id="gwSelfUse">切换自用模式</button>
+            </div>
+            <div class="hs-divider"></div>
+            <div class="title-small">对外协议</div>
+            <div class="hs-code" id="gwEndpoints">POST /v1/chat/completions  (OpenAI)
+POST /v1/messages           (Anthropic)
+GET  /v1/models
+POST /v1/messages          支持流式 / tools / vision</div>
+            <div class="hs-divider"></div>
+            <div class="title-small">本地 API 设置</div>
+            <div class="hs-form-grid">
+              <label>API 基址<input id="apiBase" readonly></label>
+              <label>API Key<input id="apiKey" placeholder="留空表示不鉴权"></label>
+            </div>
+            <div class="hs-switch-row"><span>启用外部 API</span><input type="checkbox" id="apiEnabled"></div>
+            <div class="hs-switch-row"><span>允许局域网访问</span><input type="checkbox" id="apiLan"></div>
+            <button class="btn btn-filled btn-sm" id="saveApi">保存 API 设置</button>
+          </div>
+          <div class="hs-card">
+            <div class="hs-card-title"><span class="material-symbols-rounded">hub</span><div><div class="title-medium">渠道管理</div><div class="body-small hs-muted">上游 OpenAI / Anthropic / Azure / DeepSeek / Ollama / 自定义</div></div></div>
+            <div id="channelList" class="hs-manage-list"><div class="body-small hs-muted">网关启动后可管理渠道</div></div>
+            <details class="hs-advanced" open><summary>添加上游渠道</summary>
+              <div class="hs-form-grid two">
+                <label>名称<input id="chName" placeholder="deepseek"></label>
+                <label>类型<select id="chType"><option value="1">OpenAI 兼容</option><option value="14">Anthropic</option><option value="3">Azure OpenAI</option><option value="24">Gemini</option><option value="4">Ollama</option></select></label>
+                <label class="wide">Base URL<input id="chBase" placeholder="https://api.deepseek.com"></label>
+                <label class="wide">上游 Key<input id="chKey" placeholder="sk-..."></label>
+                <label class="wide">模型列表（逗号分隔）<input id="chModels" placeholder="deepseek-chat,deepseek-reasoner"></label>
+                <label>分组<input id="chGroup" value="default"></label>
+                <label>优先级<input id="chPriority" type="number" value="0"></label>
+              </div>
+              <button class="btn btn-filled btn-sm" id="addChannel">添加渠道</button>
+            </details>
+            <div class="hs-divider"></div>
+            <div class="hs-card-title"><span class="material-symbols-rounded">key</span><div><div class="title-medium">Token / 分发</div><div class="body-small hs-muted">额度、模型白名单、过期、限流</div></div></div>
+            <div id="tokenList" class="hs-manage-list"><div class="body-small hs-muted">网关启动后可管理 Token</div></div>
+            <details class="hs-advanced"><summary>新建 Token</summary>
+              <div class="hs-form-grid two">
+                <label>名称<input id="tokName" placeholder="my-app"></label>
+                <label>额度（0=无限）<input id="tokQuota" type="number" value="0"></label>
+                <label>模型白名单<input id="tokModels" placeholder="qwen-local,deepseek-chat"></label>
+                <label>分组<input id="tokGroup" value="default"></label>
+                <label>限制 IP<input id="tokIps" placeholder="可留空"></label>
+                <label class="hs-check-label"><span>无限额度</span><input type="checkbox" id="tokUnlimited" checked></label>
+              </div>
+              <button class="btn btn-filled btn-sm" id="addToken">创建 Token</button>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= settings ================= -->
+      <section class="hs-page" id="page-settings">
+        <div class="hs-two-col">
+          <div class="hs-card">
+            <div class="hs-card-title"><span class="material-symbols-rounded">folder</span><div><div class="title-medium">路径与引擎</div><div class="body-small hs-muted">首次打开可修改，写入 config.json</div></div></div>
+            <div class="hs-form-grid">
+              <label class="wide">模型目录<input id="setModelDir"></label>
+              <label class="wide">Windows 引擎<input id="setEnginePath"></label>
+            </div>
+            <div class="hs-button-row"><button class="btn btn-filled btn-sm" id="savePaths">保存路径</button><button class="btn btn-tonal btn-sm" id="scanFromSettings">扫描模型</button></div>
+            <div class="hs-form-grid"><label>界面语言<select id="uiLang" class="hs-select"><option value="zh-CN">简体中文</option><option value="en">English</option><option value="zh-TW">繁體中文（台灣）</option></select></label></div>
+            <div class="body-small hs-muted">语言包存放于 web/lang/，切换后立即生效并记住选择。</div>
+            <div class="hs-divider"></div>
+            <div class="title-small">外观与系统</div>
+            <div class="hs-form-grid two">
+              <label>主题模式<select id="setThemeMode" class="hs-select"><option value="auto">自动跟随 Windows</option><option value="light">浅色</option><option value="dark">深色</option></select></label>
+              <label>系统强调色<span class="accent-preview"><span id="themeAccentSwatch" class="accent-dot"></span><b id="themeAccentText">—</b></span></label>
+            </div>
+            <div class="body-small hs-muted" id="setThemeHint">主色由 Windows 强调色生成 M3 tonal palette。</div>
+          </div>
+          <div class="hs-card">
+            <div class="hs-card-title"><span class="material-symbols-rounded">tune</span><div><div class="title-medium">推理参数</div><div class="body-small hs-muted">Windows / Android 协同推理共用主设备参数</div></div></div>
+            <div class="hs-form-grid two">
+              <label>上下文<input id="setCtx" type="number" value="2048"></label>
+              <label>批大小<input id="setUbatch" type="number" value="128"></label>
+              <label>线程<input id="setThreads" type="number" value="8"></label>
+              <label>arena MiB（0=自动）<input id="setArena" type="number" value="0"></label>
+              <label>最大输出 token<input id="setMaxTokens" type="number" value="512"></label>
+              <label>温度<input id="setTemp" type="number" step="0.1" value="0.7"></label>
+            </div>
+            <div class="hs-switch-row"><span>使用聊天模板</span><input type="checkbox" id="setTemplate" checked></div>
+            <label class="hs-wide">系统提示词<textarea id="setSystemPrompt" rows="3"></textarea></label>
+            <button class="btn btn-filled btn-sm" id="saveInference">保存推理设置</button>
+          </div>
+        </div>
+        <div class="hs-two-col">
+          <div class="hs-card">
+            <div class="hs-card-title"><span class="material-symbols-rounded">info</span><div><div class="title-medium">当前状态</div><div class="body-small hs-muted">配置保存在 Windows 应用目录</div></div></div>
+            <div class="hs-kv"><span>配置文件</span><b id="cfgPath">—</b></div>
+            <div class="hs-kv"><span>模型数</span><b id="cfgModels">0</b></div>
+            <div class="hs-kv"><span>集群</span><b id="cfgCluster">未组网</b></div>
+            <div class="hs-kv"><span>引擎</span><b id="cfgEngine">未运行</b></div>
+          </div>
+          <div class="hs-card">
+            <div class="hs-card-title"><span class="material-symbols-rounded">bolt</span><div><div class="title-medium">快捷操作</div><div class="body-small hs-muted">常用入口，不离开设置页</div></div></div>
+            <div class="hs-button-row">
+              <button class="btn btn-tonal btn-sm" id="quickModelDir"><span class="material-symbols-rounded">folder_open</span>模型目录</button>
+              <button class="btn btn-outlined btn-sm" id="quickApiPage"><span class="material-symbols-rounded">api</span>API 页面</button>
+              <button class="btn btn-outlined btn-sm" id="quickTerminalPage"><span class="material-symbols-rounded">terminal</span>终端页面</button>
+              <button class="btn btn-text btn-sm" id="quickCopyConfig"><span class="material-symbols-rounded">content_copy</span>复制配置路径</button>
+            </div>
+            <div class="hs-note">提示：修改端口或局域网绑定后需要重启应用才会重新监听。</div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="hs-drawer" id="logDrawer">
+  <div class="hs-drawer-head"><div><div class="title-medium">终端 / 引擎日志</div><div class="body-small hs-muted">实时输出，关闭抽屉不影响后台</div></div><button class="icon-btn" id="logClose"><span class="material-symbols-rounded">close</span></button></div>
+  <pre id="logView" data-i18n-skip></pre>
+</div>
+<div class="hs-toast" id="toast"></div>
+
+<script src="/app.js"></script>
+</body>
+</html>
+

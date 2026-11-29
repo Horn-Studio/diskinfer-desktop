@@ -1,0 +1,10 @@
+config.json
+logs/
+engine-build/
+__pycache__/
+*.pyc
+
+gateway/data/
+gateway/admin.json
+gateway/parts/
+gateway/winget/

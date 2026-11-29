@@ -1,4 +1,23 @@
-# 相对上游 llama.cpp 的改动清单（v0.9.0 基线）
+# 当前基线：llama.cpp master 16f090f（2026-11-28）
+
+本仓库的 `src/llama.cpp-fork` 已同步到 `ggml-org/llama.cpp` master
+`16f090f92c0e2ac6dfddcaf93589a9b158c598c7`（CMake 版本 `1.1.0-dev`），并保留：
+
+- 磁盘流式 / tiny arena / MoE 专家快速路径
+- `disktui` 与 `/v1` API
+- cluster master / worker / split / start / end / next 分层链路
+- Android 三 ABI 构建
+
+完整补丁：`patch/disk-stream-master-16f090f.patch`（406,359 B，
+SHA256 `C2CAA01F2A6C52E24A35EC599C1B98A91EC63090609E02A9E0E2FD8BD05BD59A`）。
+在干净上游树上使用 `patch -p1 --forward --fuzz=3` 重放已验证。
+
+> 源码树已经是应用补丁后的状态，日常构建不需要再打 patch。App 的 diskinfer
+> 引擎从本树构建；stock llama.cpp 引擎从干净上游 checkout 构建，二者不混用。
+
+---
+
+# 历史基线：相对上游 llama.cpp 的改动清单（v0.9.0）
 
 基线：`ggml-org/llama.cpp` tag **v0.9.0** = `cd959bae99ff4bed22bef2604f45241c09bbb8c8`
 （2026-11-04，nightly b12110，ggml 0.29.0）；fork 版本号 **0.9.0-dev**，见 `src/UPSTREAM.txt`。
@@ -103,7 +122,7 @@
   i18n（en / zh-Hans / zh-Hant）。`diskui.cpp` 含 Windows 可移植性补丁（`<signal.h>`、`<io.h>`、
   `stream_is_tty()` 走 `_isatty(_fileno())`）。
 - **标题栏版本注入**：`examples/diskui/CMakeLists.txt` 提供 `DISKINFER_UI_VERSION` 编译期定义，
-  未指定时默认 `dev`；构建脚本分别注入 Android `v5`、Linux/Windows `1.1-preview`，
+  未指定时默认 `dev`；构建脚本分别注入 Android `1.0.1`、Linux/Windows `1.1-preview`，
   `i18n.cpp` 中的 `{V}` 占位符展开为该版本号（三端标题栏一致显示各自产品版本）。
 - `examples/diskrun/`：最小驱动（无 TUI）。含 `-no-extra-bufts` / `--no-extra-bufts`，并在启动时
   打印 `extra bufts requested = N, repack active = N`，用于桌面平台“流式 vs native”的公平对照。
@@ -118,7 +137,7 @@
 | v0.9.0 `ggml-cpu.c` | 上游改动集中在 F8_E4M3、RISC-V 宏、`ggml_compute_forward_mul_mat_id` 的 -1 处理；**图执行循环、`ggml_cpu_try_fuse_ops()`、fusion init 的位置未变** | residency 回调插桩原样合并；安装回调强制关 fusion 的语义保持 |
 | v0.9.0 `llama-graph.cpp` | `build_lora_mm(w, cur, w_s)` 签名未变 | OUT_CHUNK 分支默认不进入，默认路径零行为差异 |
 | MSVC（Windows） | 新 TUI 原本按 POSIX 写 | 3 处最小可移植补丁：`<signal.h>`、`<io.h>`、`stream_is_tty()` |
-| 产品版本标识 | 新 TUI 标题栏需要显示各端版本 | `DISKINFER_UI_VERSION` 编译期注入：Android `v5`、Linux/Windows `1.1-preview`；CMake 默认 `dev` |
+| 产品版本标识 | 新 TUI 标题栏需要显示各端版本 | `DISKINFER_UI_VERSION` 编译期注入：Android `1.0.1`、Linux/Windows `1.1-preview`；CMake 默认 `dev` |
 
 ## 4. 重放 / 升级方法
 
