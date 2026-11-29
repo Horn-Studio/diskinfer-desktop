@@ -116,7 +116,7 @@ class GatewayManager:
         tmp = self.exe.with_suffix(".extract.tmp")
         try:
             with zipfile.ZipFile(archive) as z:
-                member = next((n for n in z.namelist() if n.replace("\\", "/").endswith("/new-api.exe")), None)
+                member = next((n for n in z.namelist() if n.replace("\\", "/").split("/")[-1] == "new-api.exe"), None)
                 if not member:
                     raise GatewayError("new-api.zip 内没有 new-api.exe")
                 with z.open(member) as src, tmp.open("wb") as dst:
