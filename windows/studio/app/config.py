@@ -14,10 +14,41 @@ def _app_root() -> Path:
     return Path(__file__).resolve().parent.parent
 
 
+def _is_writable(path: Path) -> bool:
+    """True when this process may create files under ``path``.
+
+    A per-machine install lands in Program Files, where a normally-launched
+    process cannot write.  Probe instead of assuming.
+    """
+    try:
+        path.mkdir(parents=True, exist_ok=True)
+        probe = path / f".write-probe-{os.getpid()}"
+        probe.write_text("ok", encoding="utf-8")
+        probe.unlink()
+        return True
+    except OSError:
+        return False
+
+
+def _data_root() -> Path:
+    override = os.environ.get("HORN_STUDIO_DATA")
+    if override:
+        path = Path(override).expanduser()
+        path.mkdir(parents=True, exist_ok=True)
+        return path
+    if _is_writable(ROOT):
+        return ROOT
+    base = os.environ.get("LOCALAPPDATA") or str(Path.home() / "AppData" / "Local")
+    path = Path(base) / "diskinfer"
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
 ROOT = _app_root()
-CONFIG_PATH = Path(os.environ.get("HORN_STUDIO_CONFIG", ROOT / "config.json"))
-LOG_DIR = ROOT / "logs"
-DEFAULT_MODEL_DIR = Path("F:/Diskinfer/models") if Path("F:/Diskinfer/models").exists() else ROOT / "models"
+DATA_ROOT = _data_root()
+CONFIG_PATH = Path(os.environ.get("HORN_STUDIO_CONFIG", DATA_ROOT / "config.json"))
+LOG_DIR = DATA_ROOT / "logs"
+DEFAULT_MODEL_DIR = Path("F:/Diskinfer/models") if Path("F:/Diskinfer/models").exists() else DATA_ROOT / "models"
 
 DEFAULTS: dict[str, Any] = {
     "model_dir": str(DEFAULT_MODEL_DIR),

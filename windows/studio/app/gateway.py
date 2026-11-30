@@ -16,7 +16,7 @@ from http.cookiejar import CookieJar
 from pathlib import Path
 from typing import Any
 
-from .config import ROOT
+from .config import DATA_ROOT, ROOT
 
 
 class GatewayError(RuntimeError):
@@ -33,9 +33,10 @@ class GatewayManager:
 
     def __init__(self, config) -> None:
         self.config = config
-        self.dir = ROOT / "gateway"
-        self.data_dir = self.dir / "data"
-        self.exe = self.dir / "new-api.exe"
+        self.dir = ROOT / "gateway"          # read-only assets: zip, LICENSE, docs
+        self.data_root = DATA_ROOT / "gateway"  # writable: exe, admin.json, SQLite
+        self.data_dir = self.data_root / "data"
+        self.exe = self.data_root / "new-api.exe"
         self.proc: subprocess.Popen | None = None
         self.lock = threading.RLock()
         self.admin: dict[str, Any] = {}
@@ -50,7 +51,7 @@ class GatewayManager:
 
     # ---------------------------------------------------------------- state
     def _cred_path(self) -> Path:
-        return self.dir / "admin.json"
+        return self.data_root / "admin.json"
 
     def _load_admin(self) -> None:
         try:
@@ -59,7 +60,7 @@ class GatewayManager:
             self.admin = {}
 
     def _save_admin(self) -> None:
-        self.dir.mkdir(parents=True, exist_ok=True)
+        self.data_root.mkdir(parents=True, exist_ok=True)
         self._cred_path().write_text(json.dumps(self.admin, ensure_ascii=False, indent=2), encoding="utf-8")
 
     def port(self) -> int:
@@ -113,6 +114,7 @@ class GatewayManager:
         archive = self.dir / "new-api.zip"
         if not archive.is_file():
             raise GatewayError(f"New API 二进制不存在: {self.exe}（也没有 {archive.name}）")
+        self.data_root.mkdir(parents=True, exist_ok=True)
         tmp = self.exe.with_suffix(".extract.tmp")
         try:
             with zipfile.ZipFile(archive) as z:
@@ -130,6 +132,7 @@ class GatewayManager:
             if self.running():
                 return self.snapshot()
             self._ensure_exe()
+            self.data_root.mkdir(parents=True, exist_ok=True)
             self.data_dir.mkdir(parents=True, exist_ok=True)
             env = dict(os.environ)
             env.update({
