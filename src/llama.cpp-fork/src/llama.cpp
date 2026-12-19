@@ -1,6 +1,10 @@
 #include "llama.h"
 
 #include "llama-impl.h"
+
+#if !defined(_WIN32)
+#include <unistd.h>
+#endif
 #include "llama-version.h"
 
 #include "llama-chat.h"
@@ -312,16 +316,74 @@ static bool llama_prepare_model_devices(const llama_model_params & params, llama
     return true;
 }
 
+
+// ---- RSS trace helper (enabled with LLAMA_MEM_TRACE=1) ----
+static size_t llama_self_rss_kb() {
+#if defined(_WIN32)
+    return 0;
+#else
+    FILE * f = fopen("/proc/self/statm", "r");
+    if (f == nullptr) {
+        return 0;
+    }
+    unsigned long total = 0, res = 0;
+    const int n = fscanf(f, "%lu %lu", &total, &res);
+    fclose(f);
+    if (n != 2) {
+        return 0;
+    }
+    return (size_t) res * (size_t) (sysconf(_SC_PAGESIZE) / 1024);
+#endif
+}
+
+static void llama_mem_trace(const char * what) {
+    static const bool on = getenv("LLAMA_MEM_TRACE") != nullptr;
+    if (on) {
+        LLAMA_LOG_INFO("[memtrace] %-24s rss = %6zu MiB\n", what, llama_self_rss_kb() / 1024);
+    }
+}
+
+// load checkpoints, exposed through llama_load_mem_rss_kb() so a front end can
+// show how the model memory splits into metadata / vocab / tensors
+static size_t g_load_mem_rss_kb[LLAMA_LOAD_MEM_COUNT] = { 0 };
+
+static const char * llama_load_mem_stage_name(enum llama_load_mem_stage stage) {
+    switch (stage) {
+        case LLAMA_LOAD_MEM_START:   return "start";
+        case LLAMA_LOAD_MEM_LOADER:  return "after loader ctor";
+        case LLAMA_LOAD_MEM_VOCAB:   return "after vocab";
+        case LLAMA_LOAD_MEM_TENSORS: return "after tensors";
+        default:                     return "?";
+    }
+}
+
+static void llama_load_mem_record(enum llama_load_mem_stage stage) {
+    if (stage < 0 || stage >= LLAMA_LOAD_MEM_COUNT) {
+        return;
+    }
+    g_load_mem_rss_kb[stage] = llama_self_rss_kb();
+    llama_mem_trace(llama_load_mem_stage_name(stage));
+}
+
+size_t llama_load_mem_rss_kb(enum llama_load_mem_stage stage) {
+    if (stage < 0 || stage >= LLAMA_LOAD_MEM_COUNT) {
+        return 0;
+    }
+    return g_load_mem_rss_kb[stage];
+}
+
 // Returns 0 on success, -1 on error, and -2 on cancellation via llama_progress_callback
 static std::pair<int, llama_model *> llama_model_load(struct gguf_context * metadata, llama_model_set_tensor_data_t set_tensor_data, void * set_tensor_data_ud,
         const std::string & fname, std::vector<std::string> & splits, FILE * file, llama_model_params & params) {
     try {
+        llama_load_mem_record(LLAMA_LOAD_MEM_START);
         llama_model_loader ml(metadata, set_tensor_data, set_tensor_data_ud, fname, splits, file, params.load_mode,
             params.check_tensors, params.no_alloc, params.load_mtp, params.kv_overrides, params.tensor_buft_overrides);
 
         ml.lazy.mode = params.lazy_mode;
 
         ml.print_info();
+        llama_load_mem_record(LLAMA_LOAD_MEM_LOADER);
         std::unique_ptr<llama_model> model_ptr(llama_model_create(ml, params));
 
         bool ok = llama_prepare_model_devices(params, model_ptr.get());
@@ -348,6 +410,7 @@ static std::pair<int, llama_model *> llama_model_load(struct gguf_context * meta
         } catch(const std::exception & e) {
             throw std::runtime_error("error loading model hyperparameters: " + std::string(e.what()));
         }
+        llama_mem_trace("after hparams");
         if (model->arch == LLM_ARCH_CLIP) {
             throw std::runtime_error("CLIP cannot be used as main model, use it with --mmproj instead");
         }
@@ -356,6 +419,7 @@ static std::pair<int, llama_model *> llama_model_load(struct gguf_context * meta
         } catch(const std::exception & e) {
             throw std::runtime_error("error loading model vocabulary: " + std::string(e.what()));
         }
+        llama_load_mem_record(LLAMA_LOAD_MEM_VOCAB);
 
         model->load_stats(ml);
         model->print_info();
@@ -368,6 +432,7 @@ static std::pair<int, llama_model *> llama_model_load(struct gguf_context * meta
         if (!model->load_tensors(ml)) {
             return {-2, nullptr};
         }
+        llama_load_mem_record(LLAMA_LOAD_MEM_TENSORS);
 
         return {0, model_ptr.release()};
     } catch (const std::exception & err) {

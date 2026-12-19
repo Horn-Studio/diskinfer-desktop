@@ -78,6 +78,32 @@ unsigned long long rss_bytes() {
 #endif
 }
 
+// peak resident set size of this process (0 when the platform cannot report it)
+unsigned long long rss_hwm_bytes() {
+#if defined(_WIN32)
+    PROCESS_MEMORY_COUNTERS pmc;
+    if (GetProcessMemoryInfo(GetCurrentProcess(), &pmc, sizeof(pmc))) {
+        return (unsigned long long) pmc.PeakWorkingSetSize;
+    }
+    return 0;
+#else
+    FILE * f = fopen("/proc/self/status", "r");
+    if (f == nullptr) {
+        return 0;
+    }
+    char line[256];
+    unsigned long long kb = 0;
+    while (fgets(line, sizeof(line), f) != nullptr) {
+        if (strncmp(line, "VmHWM:", 6) == 0) {
+            kb = strtoull(line + 6, nullptr, 10);
+            break;
+        }
+    }
+    fclose(f);
+    return kb * 1024ull;
+#endif
+}
+
 // MemAvailable in bytes (0 when unknown)
 unsigned long long mem_available_bytes() {
 #if defined(_WIN32)
@@ -103,6 +129,52 @@ unsigned long long mem_available_bytes() {
     fclose(f);
     return kb * 1024ull;
 #endif
+}
+
+// split GGUF: `<stem>-00001-of-0000N.gguf`; the cache/direct-io heuristic must
+// look at the whole shard set, not only the shard that was opened first
+static unsigned long long file_bytes(const std::string & path);
+
+static bool parse_split_name(const std::string & name, std::string & prefix, int & idx, int & count) {
+    if (name.size() < 18 || name.compare(name.size() - 5, 5, ".gguf") != 0) {
+        return false;
+    }
+    const std::string body = name.substr(0, name.size() - 5);
+    const size_t of = body.rfind("-of-");
+    if (of == std::string::npos || of < 6) {
+        return false;
+    }
+    const size_t dash = of - 6;
+    if (dash == 0 || body[dash] != '-') {
+        return false;
+    }
+    const std::string idxs = body.substr(dash + 1, 5);
+    const std::string cnts = body.substr(of + 4, 5);
+    for (char c : idxs) if (c < '0' || c > '9') return false;
+    for (char c : cnts) if (c < '0' || c > '9') return false;
+    prefix = body.substr(0, dash);
+    idx    = std::atoi(idxs.c_str());
+    count  = std::atoi(cnts.c_str());
+    return idx >= 1 && count >= idx && count <= 99999;
+}
+
+static unsigned long long model_total_bytes(const std::string & path) {
+    const unsigned long long single = file_bytes(path);
+    const size_t slash = path.find_last_of("/\\");
+    const std::string dir  = slash == std::string::npos ? std::string() : path.substr(0, slash + 1);
+    const std::string name = slash == std::string::npos ? path : path.substr(slash + 1);
+    std::string prefix;
+    int idx = 0, count = 0;
+    if (!parse_split_name(name, prefix, idx, count) || count <= 1) {
+        return single;
+    }
+    unsigned long long total = 0;
+    for (int i = 1; i <= count; ++i) {
+        char buf[4096];
+        snprintf(buf, sizeof(buf), "%s%s-%05d-of-%05d.gguf", dir.c_str(), prefix.c_str(), i, count);
+        total += file_bytes(buf);
+    }
+    return total > 0 ? total : single;
 }
 
 unsigned long long file_bytes(const std::string & path) {
@@ -445,7 +517,7 @@ bool engine::load(const std::string & path, bool moe, std::string & err, int are
     // model does not fit anyway. LLAMA_DISK_ODIRECT=0/1 in the environment overrides this.
     if (!odirect_user) {
         const unsigned long long avail = mem_available_bytes();
-        const unsigned long long fsize = file_bytes(path);
+        const unsigned long long fsize = model_total_bytes(path);
         const bool cache = fsize > 0 && avail > 0 && fsize <= avail * 45 / 100;
         set_env("LLAMA_DISK_ODIRECT", cache ? "0" : "1");
         log(cache ? i18n::trf("eng.cache_on_fmt", human_bytes(fsize).c_str(), human_bytes(avail).c_str())
@@ -459,9 +531,51 @@ bool engine::load(const std::string & path, bool moe, std::string & err, int are
     llama_model_params mp = llama_model_default_params();
     mp.n_gpu_layers = 0;
 
+    // extra model shards: LLAMA_DISK_EXTRA_SHARDS="path1;path2" lists additional GGUFs
+    // (a PLE-only table, or this device's PLE row slice) that are loaded together with -m.
+    // the list is handed to llama_model_load_from_splits(), which also turns on the
+    // loader's explicit-splits mode, so the loader does not try to derive the shard set
+    // from the file names on disk (the other shards may not be present on this device)
+    std::vector<std::string> extra_shards;
+    if (const char * env_extra = getenv("LLAMA_DISK_EXTRA_SHARDS")) {
+        const std::string list(env_extra);
+        size_t pos = 0;
+        while (pos <= list.size()) {
+            const size_t sep = list.find(';', pos);
+            const size_t end = sep == std::string::npos ? list.size() : sep;
+            const size_t b = list.find_first_not_of(" \t\r\n", pos);
+            if (b != std::string::npos && b < end) {
+                size_t e = list.find_last_not_of(" \t\r\n", end == 0 ? 0 : end - 1);
+                if (e == std::string::npos || e >= end) {
+                    e = end - 1;
+                }
+                extra_shards.push_back(list.substr(b, e - b + 1));
+            }
+            if (sep == std::string::npos) {
+                break;
+            }
+            pos = sep + 1;
+        }
+    }
+
     llama_model * model = nullptr;
     try {
-        model = llama_model_load_from_file(path.c_str(), mp);
+        if (extra_shards.empty()) {
+            model = llama_model_load_from_file(path.c_str(), mp);
+        } else {
+            // tell the loader that this ordered list is authoritative
+            set_env("LLAMA_MODEL_EXPLICIT_SPLITS", "1");
+            std::vector<const char *> paths;
+            paths.reserve(extra_shards.size() + 1);
+            paths.push_back(path.c_str());
+            std::string log_line = path;
+            for (const auto & shard : extra_shards) {
+                paths.push_back(shard.c_str());
+                log_line += "; " + shard;
+            }
+            log(std::string("[load] explicit splits, ") + std::to_string(paths.size()) + " files: " + log_line);
+            model = llama_model_load_from_splits(paths.data(), paths.size(), mp);
+        }
     } catch (const std::exception & e) {
         err = i18n::trf("eng.load_threw_fmt", e.what());
     } catch (...) {
@@ -581,7 +695,9 @@ void engine::set_llama_logger(llama_logger_t cb, void * ud) {
 // the size lines llama.cpp prints while a context is created are the exact numbers for
 // KV cache / recurrent state / graph compute buffer; parse them out of a throw-away
 // context and cache the result per (model, n_ctx, n_ubatch)
-mem_estimate engine::probe_memory(int n_ctx, int n_ubatch) {
+mem_estimate engine::probe_memory(int n_ctx, int n_ubatch,
+                                 ggml_type kv_type_k, ggml_type kv_type_v,
+                                 int flash_attn) {
     mem_estimate e;
 
     llama_model * model = nullptr;
@@ -589,7 +705,9 @@ mem_estimate engine::probe_memory(int n_ctx, int n_ubatch) {
         std::lock_guard<std::mutex> lk(m_model_mtx);
         model = m_model;
         if (m_mem_cache.ok && m_mem_cache_model == model &&
-                m_mem_cache_ctx == n_ctx && m_mem_cache_ub == n_ubatch) {
+                m_mem_cache_ctx == n_ctx && m_mem_cache_ub == n_ubatch &&
+                m_mem_cache_kv_k == kv_type_k && m_mem_cache_kv_v == kv_type_v &&
+                m_mem_cache_fa == flash_attn) {
             return m_mem_cache;
         }
     }
@@ -613,6 +731,11 @@ mem_estimate engine::probe_memory(int n_ctx, int n_ubatch) {
     cp.n_ctx    = (uint32_t) n_ctx;
     cp.n_batch  = (uint32_t) n_ubatch;
     cp.n_ubatch = (uint32_t) n_ubatch;
+    cp.type_k   = kv_type_k;
+    cp.type_v   = kv_type_v;
+    cp.flash_attn_type = flash_attn < 0 ? LLAMA_FLASH_ATTN_TYPE_AUTO
+                       : (flash_attn > 0 ? LLAMA_FLASH_ATTN_TYPE_ENABLED
+                                         : LLAMA_FLASH_ATTN_TYPE_DISABLED);
     cp.n_threads = 4;
     cp.no_perf   = true;
     llama_context * ctx = llama_init_from_model(model, cp);
@@ -683,7 +806,15 @@ mem_estimate engine::probe_memory(int n_ctx, int n_ubatch) {
         m_mem_cache       = e;
         m_mem_cache_ctx   = n_ctx;
         m_mem_cache_ub    = n_ubatch;
+        m_mem_cache_kv_k  = kv_type_k;
+        m_mem_cache_kv_v  = kv_type_v;
+        m_mem_cache_fa    = flash_attn;
         m_mem_cache_model = model;
+        // the monitor reads the last known run parameters; a probe is exactly the
+        // parameter set the next run will use, so publish it here as well
+        m_last_n_ctx = n_ctx;
+        m_last_kv_k  = (int) kv_type_k;
+        m_last_kv_v  = (int) kv_type_v;
     }
     return e;
 }
@@ -722,6 +853,103 @@ int engine::chat_template_extra_tokens() {
 }
 
 // ---- live state ------------------------------------------------------------
+
+std::string engine::memory_json() {
+    llama_model * model = nullptr;
+    {
+        std::lock_guard<std::mutex> lk(m_model_mtx);
+        model = m_model;
+    }
+
+    const unsigned long long rss = rss_bytes();
+    const unsigned long long hwm = rss_hwm_bytes();
+
+    llama_disk::llama_disk_stats ds{};
+    llama_disk::get_stats(&ds);
+
+    const int n_ctx    = m_last_n_ctx.load();
+    const int kv_k     = m_last_kv_k.load();
+    const int kv_v     = m_last_kv_v.load();
+
+    int n_layer = 0, n_embd = 0, n_head = 0, n_head_kv = 0;
+    if (model != nullptr) {
+        n_layer    = llama_model_n_layer(model);
+        n_embd     = llama_model_n_embd(model);
+        n_head     = llama_model_n_head(model);
+        n_head_kv  = llama_model_n_head_kv(model);
+    }
+    const int head_dim = n_head > 0 ? n_embd / n_head : 0;
+
+    // KV cache estimate: ctx * layers * (K + V) * kv_heads * head_dim * type size.
+    // Hybrid models (some layers are recurrent) overestimate here; when a probe
+    // for the same parameters is cached its measured value is used instead.
+    auto type_sizef = [] (ggml_type t) -> double {
+        const int blck = ggml_blck_size(t);
+        return blck > 0 ? (double) ggml_type_size(t) / (double) blck : 0.0;
+    };
+    const double sz_k = model != nullptr ? type_sizef((ggml_type) kv_k) : 0.0;
+    const double sz_v = model != nullptr ? type_sizef((ggml_type) kv_v) : 0.0;
+    unsigned long long kv_est = 0;
+    if (n_ctx > 0 && n_layer > 0 && head_dim > 0) {
+        kv_est = (unsigned long long) ((double) n_ctx * (double) n_layer *
+                                       (double) n_head_kv * (double) head_dim * (sz_k + sz_v));
+    }
+
+    bool probe_ok = false;
+    unsigned long long p_kv = 0, p_recurrent = 0, p_compute = 0, p_scratch = 0, p_base = 0;
+    {
+        std::lock_guard<std::mutex> lk(m_model_mtx);
+        if (m_mem_cache.ok && m_mem_cache_model == model &&
+                m_mem_cache_ctx == n_ctx &&
+                m_mem_cache_kv_k == (ggml_type) kv_k && m_mem_cache_kv_v == (ggml_type) kv_v) {
+            probe_ok   = true;
+            p_kv       = m_mem_cache.kv;
+            p_recurrent = m_mem_cache.recurrent;
+            p_compute  = m_mem_cache.compute;
+            p_scratch  = m_mem_cache.scratch;
+            p_base     = m_mem_cache.base_rss;
+        }
+    }
+    const unsigned long long kv_out = probe_ok ? p_kv : kv_est;
+
+    const size_t lm_start   = llama_load_mem_rss_kb(LLAMA_LOAD_MEM_START);
+    const size_t lm_loader  = llama_load_mem_rss_kb(LLAMA_LOAD_MEM_LOADER);
+    const size_t lm_vocab   = llama_load_mem_rss_kb(LLAMA_LOAD_MEM_VOCAB);
+    const size_t lm_tensors = llama_load_mem_rss_kb(LLAMA_LOAD_MEM_TENSORS);
+    auto delta = [](size_t hi, size_t lo) -> size_t { return hi >= lo ? hi - lo : 0; };
+
+    char buf[2048];
+    snprintf(buf, sizeof(buf),
+        "{\"ok\":%d,\"rss_kb\":%llu,\"hwm_kb\":%llu,"
+        "\"arena_kb\":%llu,\"registered_kb\":%llu,\"tiny\":%d,"
+        "\"n_ctx\":%d,\"n_layer\":%d,\"n_embd\":%d,\"n_head\":%d,\"n_head_kv\":%d,"
+        "\"kv_type_k\":\"%s\",\"kv_type_v\":\"%s\",\"kv_kb\":%llu,\"kv_is_estimate\":%d,"
+        "\"active\":%d,"
+        "\"disk\":{\"read_bytes\":%llu,\"read_ops\":%llu,\"io_us\":%llu},"
+        "\"load\":{\"start_kb\":%llu,\"loader_kb\":%llu,\"vocab_kb\":%llu,\"tensors_kb\":%llu,"
+        "\"meta_kb\":%llu,\"vocab_delta_kb\":%llu,\"tensors_delta_kb\":%llu},"
+        "\"probe\":{\"ok\":%d,\"kv_kb\":%llu,\"recurrent_kb\":%llu,\"compute_kb\":%llu,"
+        "\"scratch_kb\":%llu,\"base_rss_kb\":%llu}}",
+        model != nullptr ? 1 : 0,
+        (unsigned long long) rss / 1024, (unsigned long long) hwm / 1024,
+        (unsigned long long) ds.arena_bytes / 1024,
+        (unsigned long long) ds.registered_bytes / 1024,
+        ds.tiny,
+        n_ctx, n_layer, n_embd, n_head, n_head_kv,
+        ggml_type_name((ggml_type) kv_k), ggml_type_name((ggml_type) kv_v),
+        (unsigned long long) kv_out / 1024, probe_ok ? 0 : 1,
+        busy() ? 1 : 0,
+        (unsigned long long) ds.bytes, (unsigned long long) ds.loads,
+        (unsigned long long) ds.io_us,
+        (unsigned long long) lm_start, (unsigned long long) lm_loader,
+        (unsigned long long) lm_vocab, (unsigned long long) lm_tensors,
+        (unsigned long long) delta(lm_loader, lm_start),
+        (unsigned long long) delta(lm_vocab, lm_loader),
+        (unsigned long long) delta(lm_tensors, lm_vocab),
+        probe_ok ? 1 : 0,
+        p_kv / 1024, p_recurrent / 1024, p_compute / 1024, p_scratch / 1024, p_base / 1024);
+    return std::string(buf);
+}
 
 live_state engine::snapshot() const {
     std::lock_guard<std::mutex> lk(m_live_mtx);
@@ -773,7 +1001,8 @@ void engine::set_cluster_master(const std::string & host, int port, int split) {
 }
 
 int engine::run_cluster_worker(int port, int start_layer, int end_layer,
-                               const std::string & next_host, int next_port) {
+                               const std::string & next_host, int next_port,
+                               ggml_type kv_type_k, ggml_type kv_type_v, int flash_attn) {
     llama_model * model = nullptr;
     {
         std::lock_guard<std::mutex> lk(m_model_mtx);
@@ -794,6 +1023,11 @@ int engine::run_cluster_worker(int port, int start_layer, int end_layer,
     cp.n_ctx            = 4096;
     cp.n_batch          = 512;
     cp.n_ubatch         = 512;
+    cp.type_k           = kv_type_k;
+    cp.type_v           = kv_type_v;
+    cp.flash_attn_type  = flash_attn < 0 ? LLAMA_FLASH_ATTN_TYPE_AUTO
+                        : (flash_attn > 0 ? LLAMA_FLASH_ATTN_TYPE_ENABLED
+                                          : LLAMA_FLASH_ATTN_TYPE_DISABLED);
     cp.embeddings       = true;
     const unsigned hw_threads = std::thread::hardware_concurrency();
     const int worker_threads = (int) std::max(1u, std::min(4u, hw_threads == 0 ? 2u : hw_threads));
@@ -1092,6 +1326,11 @@ gen_result engine::generate_impl(const std::string & prompt_text, const gen_para
     cp.n_ctx            = (uint32_t) n_ctx;
     cp.n_batch          = (uint32_t) std::max(gp.n_ubatch, 1);
     cp.n_ubatch         = (uint32_t) std::max(gp.n_ubatch, 1);
+    cp.type_k           = gp.kv_type_k;
+    cp.type_v           = gp.kv_type_v;
+    cp.flash_attn_type  = gp.flash_attn < 0 ? LLAMA_FLASH_ATTN_TYPE_AUTO
+                        : (gp.flash_attn > 0 ? LLAMA_FLASH_ATTN_TYPE_ENABLED
+                                             : LLAMA_FLASH_ATTN_TYPE_DISABLED);
     cp.n_threads        = (uint32_t) std::max(gp.n_threads, 1);
     cp.n_threads_batch  = (uint32_t) std::max(gp.n_threads, 1);
     cp.no_perf          = false;
@@ -1103,6 +1342,9 @@ gen_result engine::generate_impl(const std::string & prompt_text, const gen_para
         res.error  = "failed to create a llama_context";
         return res;
     }
+    m_last_n_ctx = n_ctx;
+    m_last_kv_k  = (int) gp.kv_type_k;
+    m_last_kv_v  = (int) gp.kv_type_v;
 
     if (m_cluster_master && !m_cluster_link.connected()) {
         if (!m_cluster_link.connect_master(m_cluster_host, m_cluster_port)) {
@@ -1244,6 +1486,14 @@ gen_result engine::generate_impl(const std::string & prompt_text, const gen_para
             }
             break;
         }
+        if (s1.ple_failures > s0.ple_failures) {
+            // a PLE row could not be fetched from another device: the ubatch was computed
+            // with zeroed rows, so the result must not be handed to the caller as valid
+            res.error  = "PLE remote row fetch failed during prefill";
+            res.finish = "error";
+            failed = true;
+            break;
+        }
         const double io_s  = (s1.io_us - s0.io_us) / 1e6;
         const double tot_s = (t1 - t0) / 1e6;
         m_io_acc  += io_s;
@@ -1346,6 +1596,7 @@ gen_result engine::generate_impl(const std::string & prompt_text, const gen_para
         const int gen_pos = n_past;
         n_past++;
         n_gen++;
+        llama_disk::hot_tick();
 
         llama_disk::llama_disk_stats s0, s1;
         llama_disk::get_stats(&s0);
@@ -1382,6 +1633,13 @@ gen_result engine::generate_impl(const std::string & prompt_text, const gen_para
                 finish    = "error";
                 failed    = true;
             }
+            break;
+        }
+        if (s1.ple_failures > s0.ple_failures) {
+            // see the prefill loop: a zeroed PLE row makes the result invalid
+            res.error = "PLE remote row fetch failed during generation";
+            finish    = "error";
+            failed    = true;
             break;
         }
         const double io_s  = (s1.io_us - s0.io_us) / 1e6;
@@ -1440,6 +1698,37 @@ gen_result engine::generate_impl(const std::string & prompt_text, const gen_para
         log(i18n::trf("eng.gen_done_fmt", n_gen, fmt_seconds(gen_s).c_str(),
                       gen_s > 0.0 ? n_gen / gen_s : 0.0, finish_text(res.finish),
                       fmt_seconds(m_io_acc).c_str(), fmt_seconds(m_cmp_acc).c_str()));
+    }
+
+    if (getenv("LLAMA_DISK_TRACE_TENSORS") != nullptr) {
+        llama_disk::dump_tensor_stats(30);
+    }
+    {
+        // one summary line for the PLE row split, so the device logs show how many rows
+        // came from the local slice and how many were fetched from the other devices
+        llama_disk::llama_disk_stats st;
+        llama_disk::get_stats(&st);
+        if (st.ple) {
+            char buf[512];
+            snprintf(buf, sizeof(buf),
+                     "PLE row split: local_rows=%llu remote_rows=%llu remote_bytes=%llu "
+                     "fetches=%llu served_rows=%llu retries=%llu failures=%llu",
+                     st.ple_local_rows, st.ple_remote_rows, st.ple_remote_bytes,
+                     st.ple_fetches, st.ple_served_rows, st.ple_retries, st.ple_failures);
+            log(buf);
+        }
+    }
+    if (getenv("LLAMA_DISK_HOT_MB") != nullptr) {
+        llama_disk::llama_disk_stats hs;
+        llama_disk::get_stats(&hs);
+        fprintf(stderr, "llama-disk[hot]: tokens=%llu epochs=%llu hits=%llu misses=%llu saved=%.2f MiB used=%.2f MiB budget=%.0f MiB\n",
+                (unsigned long long) hs.hot_tokens,
+                (unsigned long long) hs.hot_epochs,
+                (unsigned long long) hs.hot_hits,
+                (unsigned long long) hs.hot_misses,
+                hs.hot_saved_bytes / 1048576.0,
+                hs.hot_used_bytes / 1048576.0,
+                hs.hot_budget_bytes / 1048576.0);
     }
 
     live_end();

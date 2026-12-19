@@ -1,0 +1,68 @@
+{
+  "timestamp": "2026-12-14T01:21:52.3616038+08:00",
+  "transport": "two independent backend OS processes + HORNSHARD2 file channel",
+  "master": {
+    "message": "主设备引擎已启动，分界 4，连接 127.0.0.1:4549",
+    "ple_count": 2,
+    "ple_local_slice": "F:\\Diskinfer\\windows-app\\logs\\ple-two-process\\A\\models\\cluster-models\\ple-slices\\ple-slice-0-of-2.gguf",
+    "ple_local_end": 499,
+    "ple_enabled": true,
+    "pid": 21536,
+    "ple_local_start": 0,
+    "ple_serve_port": 39800,
+    "role": "master",
+    "ple_index": 0
+  },
+  "worker": {
+    "ple_count": 2,
+    "worker_logs": [
+      "[env] LLAMA_DISK_EXTRA_SHARDS=F:\\Diskinfer\\windows-app\\logs\\ple-two-process\\B\\models\\cluster-models\\ple-slice-1-of-2.gguf",
+      "[env] LLAMA_DISK_PLE_SERVE=39801",
+      "[env] LLAMA_DISK_PLE_SERVERS=0@192.168.1.10:39800,1@127.0.0.1:39801",
+      "[env] LLAMA_DISK_PLE_SPLIT=1/2",
+      "[env] LLAMA_MODEL_EXPLICIT_SPLITS=1",
+      "diskinfer API 模式（pid 16592）",
+      "[load] 读盘缓存开启：模型 70.8 KiB 可放入可用内存 3.02 GiB（buffered，读盘更少更省寿命）",
+      "[load] 加载 F:\\Diskinfer\\windows-app\\logs\\ple-two-process\\B\\models\\Fake-00001-of-00002.gguf",
+      "[load] MoE 快速路径：关（LLAMA_DISK_MOE=0）",
+      "[load] explicit splits, 2 files: F:\\Diskinfer\\windows-app\\logs\\ple-two-process\\B\\models\\Fake-00001-of-00002.gguf; F:\\Diskinfer\\windows-app\\logs\\ple-two-process\\B\\models\\cluster-models\\ple-slice-1-of-2.gguf",
+      "! llama_model_load: error loading model: key split.count has wrong type u32 but expected type u16",
+      "! llama_model_load_from_file_impl: failed to load model",
+      "! 模型加载失败：模型加载失败",
+      "[api] 继续以无模型状态运行（推理返回 503）",
+      "[cluster] worker mode, port=4549 split=-1"
+    ],
+    "ple_enabled": true,
+    "pid": 22968,
+    "ple_received_slice": "F:\\Diskinfer\\windows-app\\logs\\ple-two-process\\B\\models\\cluster-models\\ple-slice-1-of-2.gguf",
+    "ple_message": "PLE 分片已就绪：ple-slice-1-of-2.gguf",
+    "ple_serve_port": 39801,
+    "role": "worker",
+    "ple_index": 1
+  },
+  "engine_port": {
+    "worker_engine": 4549,
+    "distinct": true,
+    "master_control": 4349
+  },
+  "files": {
+    "rowsMatchA": true,
+    "rowsMatchB": true,
+    "sliceA": "F:\\Diskinfer\\windows-app\\logs\\ple-two-process\\A\\models\\cluster-models\\ple-slices\\ple-slice-0-of-2.gguf",
+    "headerMatchA": true,
+    "headerMatchB": true,
+    "sliceA_size": 72192,
+    "sliceB": "F:\\Diskinfer\\windows-app\\logs\\ple-two-process\\B\\models\\cluster-models\\ple-slice-1-of-2.gguf",
+    "sliceB_size": 72192,
+    "rowsVerifiedBytesA": 36000,
+    "rowsVerifiedBytesB": 36000
+  },
+  "master_ple_env_logs": [
+    "[env] LLAMA_DISK_EXTRA_SHARDS=F:\\Diskinfer\\windows-app\\logs\\ple-two-process\\A\\models\\cluster-models\\ple-slices\\ple-slice-0-of-2.gguf",
+    "[env] LLAMA_DISK_PLE_SERVE=39800",
+    "[env] LLAMA_DISK_PLE_SERVERS=0@192.168.1.10:39800,1@127.0.0.1:39801",
+    "[env] LLAMA_DISK_PLE_SPLIT=0/2",
+    "[load] explicit splits, 2 files: F:\\Diskinfer\\windows-app\\logs\\ple-two-process\\A\\models\\Fake-00001-of-00002.gguf; F:\\Diskinfer\\windows-app\\logs\\ple-two-process\\A\\models\\cluster-models\\ple-slices\\ple-slice-0-of-2.gguf"
+  ],
+  "verify_method": "Python app.ple_split.parse_ple layout; slice header + local row ranges byte-compared against original PLE shard"
+}

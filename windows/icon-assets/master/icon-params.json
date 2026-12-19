@@ -1,0 +1,297 @@
+{
+  "design": {
+    "note": "normalised design units (bbox = 0.75 x 0.75); master canvas 1024 px, graphic bbox 800 px",
+    "left_triangle": {
+      "vertices": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.75,
+          0.0
+        ],
+        [
+          0.0,
+          0.75
+        ]
+      ],
+      "right_angle": "top-left",
+      "legs": {
+        "width": 0.75,
+        "height": 0.75
+      },
+      "hypotenuse": "TR -> BL, slope -1"
+    },
+    "right_triangle": {
+      "vertices": [
+        [
+          0.6202,
+          0.25
+        ],
+        [
+          0.6202,
+          0.75
+        ],
+        [
+          0.1202,
+          0.75
+        ]
+      ],
+      "right_angle": "bottom-right",
+      "legs": {
+        "width": 0.5,
+        "height": 0.5
+      },
+      "hypotenuse": "TR -> BL, slope -1 (parallel to the left one)"
+    },
+    "bottom_edges_aligned": true,
+    "dx_formula": "dx = h2 + gap*sqrt(1+r^2)",
+    "channel_width_perpendicular": 0.085,
+    "channel_width_axis": 0.1202,
+    "corner_rule": "circular arc, radius = 0.09 x triangle short leg, same on all 3 corners",
+    "radius_left_design": 0.0675,
+    "radius_right_design": 0.045,
+    "bbox_design": [
+      0.0,
+      0.0,
+      0.75,
+      0.75
+    ],
+    "radii_k": 0.09
+  },
+  "gradient": {
+    "direction": "45 deg, top-left -> bottom-right; sRGB",
+    "mark_stops": [
+      {
+        "offset": 0.0,
+        "color": "#0B1E3A"
+      },
+      {
+        "offset": 0.48,
+        "color": "#1E4FD8"
+      },
+      {
+        "offset": 1.0,
+        "color": "#2F6BFF"
+      }
+    ],
+    "background_stops": [
+      {
+        "offset": 0.0,
+        "color": "#0B1E3A"
+      },
+      {
+        "offset": 0.55,
+        "color": "#12306E"
+      },
+      {
+        "offset": 1.0,
+        "color": "#1E4FD8"
+      }
+    ],
+    "adaptive_background_stops": [
+      {
+        "offset": 0.0,
+        "color": "#08172E"
+      },
+      {
+        "offset": 0.55,
+        "color": "#0B1E3A"
+      },
+      {
+        "offset": 1.0,
+        "color": "#1E4FD8"
+      }
+    ],
+    "note": "mark gradient is defined over the emblem bounding box (userSpaceOnUse); background gradient spans the full canvas"
+  },
+  "master_1024": {
+    "content_px": 800.0,
+    "left": [
+      [
+        162.92,
+        112.0
+      ],
+      [
+        962.91,
+        112.0
+      ],
+      [
+        162.92,
+        911.99
+      ]
+    ],
+    "right": [
+      [
+        824.46,
+        378.67
+      ],
+      [
+        824.46,
+        912.0
+      ],
+      [
+        291.13,
+        912.0
+      ]
+    ],
+    "radius_left": 72.0,
+    "radius_right": 48.0,
+    "bbox": [
+      162.92,
+      112.0,
+      861.08,
+      912.0
+    ],
+    "visual_size": [
+      698.17,
+      800.0
+    ],
+    "vertex_bbox": [
+      162.92,
+      112.0,
+      962.91,
+      912.0
+    ],
+    "note": "content = vertex-bbox side; visible/rounded bbox is narrower (see visual_size)",
+    "scale_px_per_design_unit": 1066.67,
+    "channel_px": 90.67,
+    "channel_px_axis": 128.22
+  },
+  "squircle_1024": {
+    "content_px": 716.8,
+    "squircle_n": 4.5,
+    "left": [
+      [
+        199.22,
+        153.6
+      ],
+      [
+        916.01,
+        153.6
+      ],
+      [
+        199.22,
+        870.39
+      ]
+    ],
+    "right": [
+      [
+        791.96,
+        392.54
+      ],
+      [
+        791.96,
+        870.4
+      ],
+      [
+        314.1,
+        870.4
+      ]
+    ],
+    "radius_left": 64.51,
+    "radius_right": 43.01,
+    "bbox": [
+      199.22,
+      153.6,
+      824.78,
+      870.4
+    ],
+    "visual_size": [
+      625.56,
+      716.8
+    ],
+    "vertex_bbox": [
+      199.22,
+      153.6,
+      916.01,
+      870.4
+    ]
+  },
+  "adaptive_1024": {
+    "content_px": 442.37,
+    "safe_circle_px": 625.8,
+    "left": [
+      [
+        318.97,
+        290.82
+      ],
+      [
+        761.33,
+        290.82
+      ],
+      [
+        318.97,
+        733.18
+      ]
+    ],
+    "right": [
+      [
+        684.78,
+        438.28
+      ],
+      [
+        684.78,
+        733.18
+      ],
+      [
+        389.87,
+        733.18
+      ]
+    ],
+    "radius_left": 39.81,
+    "radius_right": 26.54,
+    "bbox": [
+      318.97,
+      290.82,
+      705.03,
+      733.18
+    ],
+    "visual_size": [
+      386.06,
+      442.37
+    ],
+    "vertex_bbox": [
+      318.97,
+      290.82,
+      761.33,
+      733.18
+    ]
+  },
+  "sizes": {
+    "windows_ico": [
+      16,
+      24,
+      32,
+      48,
+      64,
+      128,
+      256
+    ],
+    "windows_ico_content_frac": 0.92,
+    "android_mipmap": {
+      "mdpi": 48,
+      "hdpi": 72,
+      "xhdpi": 96,
+      "xxhdpi": 144,
+      "xxxhdpi": 192
+    },
+    "android_mipmap_content_frac": 0.68,
+    "adaptive_layer_dp": 108,
+    "adaptive_density_px": {
+      "mdpi": 108,
+      "hdpi": 162,
+      "xhdpi": 216,
+      "xxhdpi": 324,
+      "xxxhdpi": 432
+    },
+    "adaptive_fg_content_frac": 0.432,
+    "adaptive_fg_visual_bbox_px": [
+      386.06,
+      442.37
+    ],
+    "adaptive_fg_bbox_diagonal_px": 587.1,
+    "play_store": 512
+  }
+}

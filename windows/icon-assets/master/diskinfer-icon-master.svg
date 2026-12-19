@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Diskinfer icon master (transparent), 2026-12.
+       Two similar right triangles with parallel 45deg hypotenuses and a uniform
+       diagonal channel; every corner is a circular arc (r = 9% of the short leg).
+       Left triangle: legs 0.75 x 0.75 (bbox 0..0.75 design units), right: 0.50 x 0.50,
+       bottom edges aligned, channel perpendicular width 0.085. -->
+  <defs>
+    <linearGradient id="dk-blue" gradientUnits="userSpaceOnUse"
+                    x1="162.917" y1="112.000" x2="861.083" y2="912.000">
+      <stop offset="0.00%" stop-color="#0B1E3A"/><stop offset="48.00%" stop-color="#1E4FD8"/><stop offset="100.00%" stop-color="#2F6BFF"/>
+    </linearGradient>
+  </defs>
+  <g fill="url(#dk-blue)">
+    <path d="M 162.917 183.999 L 162.917 183.999 A 71.999 71.999 0 0 1 234.916 112.000 L 789.087 112.000 L 789.087 112.000 A 71.999 71.999 0 0 1 839.998 234.910 L 285.827 789.081 L 285.827 789.081 A 71.999 71.999 0 0 1 162.917 738.170 Z"/>
+    <path d="M 742.516 460.613 L 742.516 460.613 A 47.999 47.999 0 0 1 824.456 494.553 L 824.456 864.001 L 824.456 864.001 A 47.999 47.999 0 0 1 776.457 912.000 L 407.010 912.000 L 407.010 912.000 A 47.999 47.999 0 0 1 373.069 830.060 Z"/>
+  </g>
+</svg>

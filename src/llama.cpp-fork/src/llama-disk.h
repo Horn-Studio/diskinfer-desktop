@@ -74,9 +74,34 @@ struct llama_disk_stats {
     unsigned long long moe_nodes;        // MUL_MAT_ID nodes served from an expert window
     unsigned long long moe_experts;      // expert slices read in (deduplicated, cumulative)
     unsigned long long moe_expert_bytes; // bytes read for those expert slices
+    // hot expert cache (Qwen4 35B): slices kept in RAM across tokens
+    int                hot;              // 1 = hot expert cache active
+    unsigned long long hot_budget_bytes; // configured cache size
+    unsigned long long hot_used_bytes;   // current cache content
+    unsigned long long hot_hits;         // expert slices served from the cache
+    unsigned long long hot_misses;       // expert slices read from disk
+    unsigned long long hot_saved_bytes;  // bytes that did not have to be read
+    unsigned long long hot_epochs;       // hot set rebuilds
+    unsigned long long hot_tokens;       // decode tokens seen
+    // PLE vocabulary row split (LLAMA_DISK_PLE_SPLIT=i/N): the PLE table rows are spread
+    // over the devices, each one keeps its own row range and fetches the rest over TCP
+    int                ple;              // 1 = the PLE row split is active for this run
+    unsigned long long ple_local_rows;   // PLE rows gathered from the local slice file
+    unsigned long long ple_remote_rows;  // PLE rows fetched from peer row servers
+    unsigned long long ple_remote_bytes; // bytes fetched over the network
+    unsigned long long ple_fetches;      // successful remote row requests
+    unsigned long long ple_served_rows;  // PLE rows served to other devices
+    unsigned long long ple_retries;      // failed connects/transfers that were retried
+    unsigned long long ple_failures;     // remote row requests that never succeeded
 };
 
 LLAMA_API void get_stats(struct llama_disk_stats * out);
+
+// research instrumentation: dump per-tensor read accounting (needs LLAMA_DISK_TRACE_TENSORS=1)
+LLAMA_API void dump_tensor_stats(int top);
+
+// hot expert cache: call once per generated token (after the hot set should advance)
+LLAMA_API void hot_tick();
 
 // reset the "last layer touched" counter so the UI can observe decode-layer
 // progress from the start of the next graph instead of the final value
